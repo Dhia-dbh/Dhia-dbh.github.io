@@ -1,0 +1,7 @@
+dist
+node_modules
+public
+.claude
+*.md
+screenshots/*.png
+screenshots
