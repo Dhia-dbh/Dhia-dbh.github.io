@@ -63,12 +63,14 @@ so the Open Graph image link becomes absolute.
 1. Prepare two PNGs with transparent backgrounds, **identical canvas size and framing**
    (the shader blends them pixel for pixel). The placeholders are 1000 x 1250 (4:5), head
    and shoulders, shoulders touching the bottom edge, head in the upper third.
-   - `portrait-a.png` is shown by default.
-   - `portrait-b.png` appears under the cursor trail.
+   - `portrait-a.webp` is shown by default.
+   - `portrait-b.webp` appears under the cursor trail.
 2. Compress them (for example with [Squoosh](https://squoosh.app) or `oxipng`). Aim for
    under 400 KB each.
-3. Replace `public/portrait/portrait-a.png` and `public/portrait/portrait-b.png`. Nothing
-   else is required. The aspect ratio is read from `portrait-a.png`.
+3. Replace `public/portrait/portrait-a.webp` and `public/portrait/portrait-b.webp` (WebP
+   keeps transparency at a fraction of PNG's size, for example with Pillow:
+   `Image.open('me.png').save('portrait-a.webp', quality=88, method=6)`). Nothing else is
+   required. The aspect ratio is read from `portrait-a.webp`.
 4. Optional: `trail.portraitHeight` in `src/config/theme.ts` sets the portrait height as a
    share of the viewport (default 0.9).
 
@@ -82,7 +84,7 @@ Everything you can read on the site lives in **`src/content/site.ts`**:
   bullets or tags, optional links, the slideshow (`gallery`), a `linkedinPost`, the flag
   and signboard image, the landmark kind, the generation seed, map position, radius and
   the focused camera view (`azimuth`, `elevation`, `distance`).
-- `selectedWork`: the list on the contact page.
+- `profile.contactEndpoint`: where the message form posts (FormSubmit, see the comment there).
 - `loaderPhrases` and `seo` (title, description, Open Graph image).
 
 The same file feeds the crawlable copy that is prerendered into `index.html`, so there is

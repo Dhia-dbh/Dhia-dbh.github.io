@@ -92,6 +92,12 @@ export const profile = {
     linkedin: 'https://linkedin.com/in/dhiabenhamouda',
     cv: 'cv.pdf',
   },
+  /**
+   * Where the message form posts. FormSubmit emails each message to the address in the URL.
+   * After the first message it sends an activation email, and once activated it offers a
+   * random alias to use here instead of the address.
+   */
+  contactEndpoint: 'https://formsubmit.co/ajax/dhiabenhamouda.pro@gmail.com',
   /** Public URL (used for absolute Open Graph links when SITE_URL is not set). */
   siteUrl: 'https://dhia-dbh.github.io/',
 } as const;
@@ -390,33 +396,6 @@ export const islands: Island[] = [
     position: [-38, -30],
     radius: 11,
     camera: { azimuth: 6, elevation: 26, distance: 44 },
-  },
-];
-
-export const selectedWork: { title: string; context: string; year: string; note: string }[] = [
-  {
-    title: 'EEG Foundation Challenge',
-    context: 'International competition',
-    year: '2025 - 2026',
-    note: 'Top 4% of 1,199, trained on a 4 GB laptop GPU and free Kaggle GPUs.',
-  },
-  {
-    title: 'Battery charge from impedance',
-    context: 'Thesis, TU Chemnitz',
-    year: '2026',
-    note: 'Five data representations compared on cells the models had never seen.',
-  },
-  {
-    title: 'LLM-as-a-Judge for SQL',
-    context: 'Proxym Group',
-    year: '2025',
-    note: 'A reported 12% faster query runtime.',
-  },
-  {
-    title: 'Document automation',
-    context: 'OZEOL',
-    year: '2024',
-    note: 'About 50% less document-processing time.',
   },
 ];
 

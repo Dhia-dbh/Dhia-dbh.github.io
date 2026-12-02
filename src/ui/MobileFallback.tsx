@@ -23,10 +23,10 @@ export function MobileFallback() {
         </h2>
         <img
           className="lite__portrait"
-          src="portrait/portrait-a.png"
+          src="portrait/portrait-a.webp"
           alt={`Portrait of ${profile.name}`}
-          width={1000}
-          height={1250}
+          width={1200}
+          height={1600}
           decoding="async"
         />
       </header>

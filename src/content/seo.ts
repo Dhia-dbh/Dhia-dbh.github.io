@@ -4,7 +4,7 @@
  * without running JavaScript or WebGL. Kept free of DOM APIs on purpose. Links get
  * tabindex=-1 because the same links are reachable in the visible UI.
  */
-import { islands, profile, selectedWork, type ContentBlock } from './site.ts';
+import { islands, profile, type ContentBlock } from './site.ts';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -30,10 +30,6 @@ ${i.blocks.map(block).join('\n')}
     )
     .join('\n');
 
-  const work = selectedWork
-    .map((w) => `<li>${esc(w.title)}, ${esc(w.context)}, ${esc(w.year)}. ${esc(w.note)}</li>`)
-    .join('');
-
   return `<div id="seo-content" class="sr-only">
 <h1>${esc(profile.name)}</h1>
 <p>${esc(profile.role)}, ${esc(profile.focus)}.</p>
@@ -42,7 +38,6 @@ ${i.blocks.map(block).join('\n')}
 <h2>Portfolio</h2>
 ${articles}
 </section>
-<section aria-label="Selected work"><h2>Selected work</h2><ul>${work}</ul></section>
 <section aria-label="Contact"><h2>Contact</h2><ul>
 <li><a tabindex="-1" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a></li>
 <li><a tabindex="-1" href="${esc(profile.links.linkedin)}">LinkedIn</a></li>

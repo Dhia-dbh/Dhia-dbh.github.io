@@ -47,6 +47,16 @@ Choices made while building the prototype, with the reason for each. Anything ma
 - **House style:** the CV repo's `CLAUDE.md` bans semicolons and long dashes in visible
   text. The site follows the same rule.
 
+## Message form
+
+- **The contact page has a message form instead of Selected work.** GitHub Pages has no
+  server, and a GitHub secret cannot hide an API key from a static page (anything the
+  browser uses ships in the public JavaScript). So the form posts to FormSubmit, which
+  emails the message to you with the visitor's address as reply-to. No key is involved.
+  A hidden honeypot field drops most bots. The first message triggers a one-time
+  activation email from FormSubmit. If the service fails, the form shows your email
+  address instead.
+
 ## CV download
 
 - `public/cv.pdf` is compiled from `BenHamouda_Dhia-CV.tex` by `scripts/build-cv.sh`,

@@ -8,7 +8,7 @@
     {
       "name": "loader stayed at least 1.5 s",
       "ok": true,
-      "detail": "2824 ms"
+      "detail": "2677 ms"
     },
     {
       "name": "shortcut: CV download, LinkedIn and GitHub icons with external arrows",
@@ -172,42 +172,42 @@
     }
   ],
   "metrics": {
-    "loaderMs": 2824,
-    "firstLoadTransferKB": 5949,
+    "loaderMs": 2677,
+    "firstLoadTransferKB": 803,
     "fpsOverview": {
-      "fps": 60.030983736311455,
+      "fps": 60.007742935264545,
       "calls": 35,
       "triangles": 52212,
-      "frames": 319,
+      "frames": 327,
       "strokes": 0
     },
     "fpsClouds": {
-      "fps": 59.996129283365974,
+      "fps": 59.99999999999997,
       "calls": 7,
       "triangles": 30824,
-      "frames": 2875,
+      "frames": 2887,
       "strokes": 0
     },
     "fpsPortrait": {
-      "fps": 59.90338164251206,
+      "fps": 59.9880023966602,
       "calls": 10,
       "triangles": 30830,
-      "frames": 3423,
+      "frames": 3404,
       "strokes": 42
     },
     "desktopRequests": [
       "/?debug",
-      "/assets/index-DhzzC_a1.js",
-      "/assets/index-CqTiqxk0.css",
+      "/assets/index-DAWdhfTO.js",
+      "/assets/index-B2OJ3lZB.css",
       "/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
-      "/assets/Experience-QJuy1Q49.js",
+      "/assets/Experience-BRC472yV.js",
       "/assets/big-shoulders-display-latin-900-normal-CW8trzgu.woff2",
       "/assets/instrument-sans-latin-wght-italic-BlcgWI5J.woff2",
       "/assets/big-shoulders-display-latin-800-normal-DDUD9Xuh.woff2",
       "/textures/sign-tuc-mst.png",
       "/textures/cloud.png",
-      "/portrait/portrait-a.png",
-      "/portrait/portrait-b.png",
+      "/portrait/portrait-a.webp",
+      "/portrait/portrait-b.webp",
       "/islands/education/graduation.jpg",
       "/islands/education/graduation-friends.jpg",
       "/islands/eeg/competition.jpg",
@@ -222,13 +222,13 @@
       "/islands/projects/ieeextreme-prize.jpg",
       "/islands/projects/ieeextreme-team.jpg"
     ],
-    "mobileTransferKB": 4903,
+    "mobileTransferKB": 319,
     "mobileRequests": [
       "/",
-      "/assets/index-DhzzC_a1.js",
-      "/assets/index-CqTiqxk0.css",
+      "/assets/index-DAWdhfTO.js",
+      "/assets/index-B2OJ3lZB.css",
       "/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
-      "/portrait/portrait-a.png",
+      "/portrait/portrait-a.webp",
       "/assets/big-shoulders-display-latin-900-normal-CW8trzgu.woff2"
     ]
   }

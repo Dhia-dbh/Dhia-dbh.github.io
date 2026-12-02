@@ -1,5 +1,6 @@
-import { profile, selectedWork } from '../content/site';
+import { profile } from '../content/site';
 import { scrollToTop } from '../lib/timeline';
+import { ContactForm } from './ContactForm';
 import { ExternalLink, IconDownload, IconGitHub, IconLinkedIn, IconMail } from './icons';
 
 /** Act 4: a plain HTML page. No WebGL here, the canvas pauses once it is out of view. */
@@ -40,18 +41,8 @@ export function Page() {
           </div>
 
           <div>
-            <h2>Selected work</h2>
-            <ul className="work">
-              {selectedWork.map((w) => (
-                <li key={w.title}>
-                  <span className="work__title">
-                    {w.title} <span className="work__context">{w.context}</span>
-                  </span>
-                  <span className="work__year">{w.year}</span>
-                  <span className="work__note">{w.note}</span>
-                </li>
-              ))}
-            </ul>
+            <h2>Send me a message</h2>
+            <ContactForm />
           </div>
         </div>
 

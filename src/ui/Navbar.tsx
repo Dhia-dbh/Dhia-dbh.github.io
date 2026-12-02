@@ -9,7 +9,8 @@ import { scrollToTop } from '../lib/timeline';
 export function Navbar() {
   const mode = useApp((s) => s.mode);
   const focusedId = useApp((s) => s.focusedId);
-  const hidden = useApp((s) => s.inClouds);
+  // also hidden once the map is off screen, even if a fast jump skipped the cloud climb
+  const hidden = useApp((s) => s.inClouds || s.canvasPaused);
   const pending = useApp((s) => s.pendingFocus);
   const active = mode === 'focused' ? focusedId : (pending ?? 'overview');
 

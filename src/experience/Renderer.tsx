@@ -8,7 +8,7 @@ import { tl } from '../lib/timeline';
 import { PortraitPass } from './portrait/PortraitPass';
 
 // Relative to the page, so the site also works under a sub-path (GitHub Pages).
-const PORTRAITS = ['portrait/portrait-a.png', 'portrait/portrait-b.png'];
+const PORTRAITS = ['portrait/portrait-a.webp', 'portrait/portrait-b.webp'];
 
 declare global {
   interface Window {
