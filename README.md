@@ -1,0 +1,141 @@
+# Dhia Ben Hamouda, portfolio
+
+A single-page portfolio told as a short journey: a low-poly archipelago by day (one island
+per part of the CV), nightfall and a climb through the clouds as you scroll, a portrait
+with a liquid cursor reveal above the cloud sea, then a plain contact page.
+
+Vite, React, TypeScript, React Three Fiber, drei, Three.js, GSAP ScrollTrigger and Lenis.
+Phones, tablets and browsers without WebGL2 get a lightweight static page instead and never
+download the 3D code.
+
+## Run it
+
+Requires Node 20 or newer.
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+```
+
+Useful URL flags:
+
+| Flag      | Effect                                                   |
+| --------- | -------------------------------------------------------- |
+| `?debug`  | FPS, draw calls and triangle overlay, test hooks         |
+| `?3d`     | Force the 3D experience (if WebGL2 exists)               |
+| `?lite`   | Force the static mobile page                             |
+
+## Build, check, preview
+
+```bash
+npm run build        # type check + production build into dist/
+npm run lint
+npm run format:check
+npm run preview      # serves dist/ on http://localhost:4173
+```
+
+End-to-end checks with screenshots (needs the preview server running and a Playwright
+Chromium, install it once with `npx playwright install chromium`):
+
+```bash
+npm run verify       # writes screenshots/ and screenshots/report.json
+```
+
+## Deploy
+
+The build is a static folder (`dist/`).
+
+- **Vercel:** import the repo, framework preset "Vite". Build `npm run build`, output `dist`.
+- **Netlify:** build command `npm run build`, publish directory `dist`.
+- **GitHub Pages:** for a project site served from `/<repo>/`, build with the base path,
+  then publish `dist/`:
+
+  ```bash
+  BASE_PATH=/<repo>/ npm run build
+  ```
+
+  A minimal workflow uses `actions/upload-pages-artifact` with `path: dist` followed by
+  `actions/deploy-pages`. Asset paths in the code are relative, so they follow the base.
+
+After deploying, set `profile.siteUrl` in `src/content/site.ts` to the public URL so the
+Open Graph image link becomes absolute.
+
+## Swap in your real photos
+
+1. Prepare two PNGs with transparent backgrounds, **identical canvas size and framing**
+   (the shader blends them pixel for pixel). The placeholders are 1000 x 1250 (4:5), head
+   and shoulders, shoulders touching the bottom edge, head in the upper third.
+   - `portrait-a.png` is shown by default.
+   - `portrait-b.png` appears under the cursor trail.
+2. Compress them (for example with [Squoosh](https://squoosh.app) or `oxipng`). Aim for
+   under 400 KB each.
+3. Replace `public/portrait/portrait-a.png` and `public/portrait/portrait-b.png`. Nothing
+   else is required. The aspect ratio is read from `portrait-a.png`.
+4. Optional: `trail.portraitHeight` in `src/config/theme.ts` sets the portrait height as a
+   share of the viewport (default 0.9).
+
+## Edit content
+
+Everything you can read on the site lives in **`src/content/site.ts`**:
+
+- `profile`: name, role, tagline and status (act 3 corners), summary (act 4), email and
+  links (GitHub, LinkedIn, CV).
+- `islands`: per island the navbar label, hover label, title, period, summary, blocks of
+  bullets or tags, optional links, the landmark kind, the generation seed, map position,
+  radius and the focused camera view (`azimuth`, `elevation`, `distance`).
+- `selectedWork`: the list on the contact page.
+- `loaderPhrases` and `seo` (title, description, Open Graph image).
+
+The same file feeds the crawlable copy that is prerendered into `index.html`, so there is
+nothing else to update. Changing a `seed` regenerates that island's shape.
+
+The CV download is `public/cv.pdf`. Rebuild it from the LaTeX source with
+`npm run cv` (it strips the phone number).
+
+## Change colors and motion
+
+Visual tuning lives in **`src/config/theme.ts`**:
+
+- `palettes.day`, `palettes.dusk`, `palettes.night`: sky, sun, ambient light, fog, water,
+  clouds, window glass, star and moon opacity. Values between them are interpolated.
+- `celestial`: sun path and moon direction. `windowGlow`: lit window color.
+- `islandsStyle` and `landmarkColors`: terrain, trees and landmark materials.
+- `timeline`: scroll breakpoints (night ramp, portrait fade) and track length.
+- `cameraPath`, `overviewView`, `camera`: the flight and the overview orbit limits.
+- `clouds`, `water`, `trail`: cloud layer, waves, liquid reveal parameters.
+
+UI colors are CSS custom properties at the top of **`src/styles/global.css`** (`--ink`,
+`--lamp`, `--text` and friends). Keep `ui` in `theme.ts` in sync if you change them.
+
+## Regenerate assets
+
+```bash
+npm run placeholders   # portraits and cloud sprite (Python 3 with numpy and Pillow)
+npm run og-image       # public/og-image.jpg from the live overview (preview server running)
+npm run cv             # public/cv.pdf from the LaTeX CV (latexmk)
+```
+
+## Project layout
+
+```
+src/
+  content/site.ts         all text, links, island layout and camera views
+  content/seo.ts          static HTML copy injected into index.html at build time
+  config/theme.ts         palettes, timeline, camera path, clouds, water, trail
+  lib/                    device check, state store, scroll timeline, seeded noise
+  ui/                     loader, mobile page, navbar, info card, overlays, contact page
+  experience/
+    Experience.tsx        canvas, stage and page layout
+    Renderer.tsx          render loop (world + portrait pass), shader warm-up, stats
+    camera/               camera rig state machine and flight path
+    world/                island generator, landmarks, water, sky, atmosphere,
+                          vegetation, clouds, boats and birds
+    portrait/             trail simulation, liquid reveal and name pass
+scripts/                  verification, OG image, placeholders, CV build
+```
+
+## Notes
+
+- Fonts: Big Shoulders Display and Instrument Sans, both SIL Open Font License, latin
+  subsets in `src/assets/fonts`.
+- Design and implementation decisions are listed in `DECISIONS.md`.

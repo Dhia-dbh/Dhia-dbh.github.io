@@ -19,6 +19,7 @@ import { Navbar } from '../ui/Navbar';
 import { InfoCard } from '../ui/InfoCard';
 import { MapChrome } from '../ui/MapChrome';
 import { PortraitChrome } from '../ui/PortraitChrome';
+import { Page } from '../ui/Page';
 import { useEscapeToOverview } from '../ui/useEscapeToOverview';
 
 function Scene() {
@@ -38,7 +39,7 @@ function Scene() {
   );
 }
 
-/** Desktop experience: pinned WebGL stage for acts 1 to 3. */
+/** Desktop experience: pinned WebGL stage for acts 1 to 3, plain HTML page for act 4. */
 export default function Experience() {
   const track = useRef<HTMLDivElement>(null);
   useScrollTimeline(track);
@@ -81,6 +82,7 @@ export default function Experience() {
             <PortraitChrome />
           </section>
         </div>
+        <Page />
       </main>
       <div className="cut" data-on={cutOn} aria-hidden="true" />
       {isDebug() && <div id="debug" className="debug" aria-hidden="true" />}

@@ -1,0 +1,198 @@
+{
+  "results": [
+    {
+      "name": "loader visible with phrase",
+      "ok": true,
+      "detail": "Charting the islands…"
+    },
+    {
+      "name": "loader stayed at least 1.5 s",
+      "ok": true,
+      "detail": "2576 ms"
+    },
+    {
+      "name": "wheel scrolls the page",
+      "ok": true,
+      "detail": "scrollY=254"
+    },
+    {
+      "name": "camera back at exact overview after scrolling up (no zoom drift)",
+      "ok": true,
+      "detail": "[0,72,106]"
+    },
+    {
+      "name": "mode overview at top",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hover highlights island and shows label",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "click island focuses it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "info card open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Esc returns to overview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "camera returned to overview pose",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "navbar opens island",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "navbar jumps straight to another island while focused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "\"Back to map\" returns to overview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "click on empty ocean returns to overview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard Enter on navbar item focuses island",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scrolling while focused closes the card and enters scroll mode",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "navbar click mid-scroll returns to the map and opens the island",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mid-dusk night value",
+      "ok": true,
+      "detail": "night=0.50"
+    },
+    {
+      "name": "navbar hidden inside the clouds",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "portrait composed at the end of the track",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scrolling up hides the portrait and shows the navbar again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "back at the top: day again, overview mode",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "canvas paused once scrolled past",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no runtime errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion: camera cuts instead of flying",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion: scroll jumps straight to the composed portrait",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile shows the static page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile never requests the 3D chunk",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "title, meta description and Open Graph present without JS",
+      "ok": true,
+      "detail": "Dhia Ben Hamouda, AI engineering and machine learning"
+    },
+    {
+      "name": "all island content present as static DOM text",
+      "ok": true,
+      "detail": "7 articles"
+    }
+  ],
+  "metrics": {
+    "loaderMs": 2576,
+    "firstLoadTransferKB": 698,
+    "fpsOverview": {
+      "fps": 60.00774293353368,
+      "calls": 28,
+      "triangles": 51890,
+      "frames": 330
+    },
+    "fpsClouds": {
+      "fps": 59.99612928163576,
+      "calls": 7,
+      "triangles": 30824,
+      "frames": 2867
+    },
+    "fpsPortrait": {
+      "fps": 59.996129283366,
+      "calls": 10,
+      "triangles": 30830,
+      "frames": 3264
+    },
+    "desktopRequests": [
+      "/?debug",
+      "/assets/index-BeW2HCe5.js",
+      "/assets/index-BNmNb1ro.css",
+      "/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
+      "/assets/Experience-2caHkT31.js",
+      "/assets/big-shoulders-display-latin-900-normal-CW8trzgu.woff2",
+      "/assets/instrument-sans-latin-wght-italic-BlcgWI5J.woff2",
+      "/assets/big-shoulders-display-latin-800-normal-DDUD9Xuh.woff2",
+      "/textures/cloud.png",
+      "/portrait/portrait-a.png",
+      "/portrait/portrait-b.png"
+    ],
+    "mobileTransferKB": 156,
+    "mobileRequests": [
+      "/",
+      "/assets/index-BeW2HCe5.js",
+      "/assets/index-BNmNb1ro.css",
+      "/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
+      "/assets/big-shoulders-display-latin-900-normal-CW8trzgu.woff2",
+      "/assets/instrument-sans-latin-wght-italic-BlcgWI5J.woff2"
+    ]
+  }
+}
