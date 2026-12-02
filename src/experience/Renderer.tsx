@@ -1,7 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
+import { SRGBColorSpace } from 'three';
 import { isDebug } from '../lib/device';
 import { useApp } from '../lib/store';
+import { tl } from '../lib/timeline';
+import { PortraitPass } from './portrait/PortraitPass';
+
+// Relative to the page, so the site also works under a sub-path (GitHub Pages).
+const PORTRAITS = ['portrait/portrait-a.png', 'portrait/portrait-b.png'];
 
 declare global {
   interface Window {
@@ -9,18 +16,43 @@ declare global {
   }
 }
 
-/** Owns the render loop (priority 1) and warms up shaders before the loader lifts. */
+/**
+ * Owns the render loop (priority 1 replaces R3F's default render): the world first, then the
+ * portrait pass on top in the same context. Also warms up shaders before the loader lifts.
+ */
 export function Renderer() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
+  const dpr = useThree((s) => s.viewport.dpr);
+  const reduced = useApp((s) => s.reducedMotion);
   const setSceneReady = useApp((s) => s.setSceneReady);
 
+  const [texA, texB] = useTexture(PORTRAITS, (textures) => {
+    for (const t of textures) {
+      t.colorSpace = SRGBColorSpace;
+      t.anisotropy = 4;
+    }
+  });
+  const pass = useMemo(() => new PortraitPass(texA, texB), [texA, texB]);
+  useEffect(() => () => pass.dispose(), [pass]);
+  useEffect(() => pass.setSize(size.width, size.height, dpr), [pass, size, dpr]);
+
+  // Warm-up: wait for the display font, compile every program, then draw a couple of frames.
   useEffect(() => {
     let alive = true;
     gl.info.autoReset = false;
     (async () => {
+      try {
+        await document.fonts.load('900 100px "Big Shoulders Display"');
+      } catch {
+        /* the fallback font is fine */
+      }
+      if (!alive) return;
+      pass.drawName();
       await gl.compileAsync(scene, camera);
+      await pass.compile(gl);
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           if (alive) setSceneReady();
@@ -30,13 +62,29 @@ export function Renderer() {
     return () => {
       alive = false;
     };
-  }, [gl, scene, camera, setSceneReady]);
+  }, [gl, scene, camera, pass, setSceneReady]);
 
   const stats = useRef({ frames: 0, acc: 0, el: null as HTMLElement | null, debug: isDebug() });
+  const wasVisible = useRef(false);
 
   useFrame((_, dt) => {
     gl.info.reset();
+    gl.autoClear = true;
     gl.render(scene, camera);
+
+    const o = tl.portrait;
+    if (o > 0.001) {
+      pass.update(gl, dt, o, reduced);
+      gl.autoClear = false;
+      gl.clearDepth();
+      pass.render(gl);
+      gl.autoClear = true;
+      wasVisible.current = true;
+    } else if (wasVisible.current) {
+      pass.reset();
+      wasVisible.current = false;
+    }
+
     const s = stats.current;
     s.frames++;
     s.acc += dt;
@@ -50,7 +98,8 @@ export function Renderer() {
       };
       if (s.debug) {
         s.el ??= document.getElementById('debug');
-        if (s.el) s.el.textContent = `${fps.toFixed(0)} fps\n${gl.info.render.calls} calls`;
+        if (s.el)
+          s.el.textContent = `${fps.toFixed(0)} fps\n${gl.info.render.calls} calls\n${(gl.info.render.triangles / 1000).toFixed(1)}k tris\ndpr ${gl.getPixelRatio()}`;
       }
       s.frames = 0;
       s.acc = 0;

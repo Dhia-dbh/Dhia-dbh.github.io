@@ -18,6 +18,7 @@ import { Shortcut } from '../ui/Shortcut';
 import { Navbar } from '../ui/Navbar';
 import { InfoCard } from '../ui/InfoCard';
 import { MapChrome } from '../ui/MapChrome';
+import { PortraitChrome } from '../ui/PortraitChrome';
 import { useEscapeToOverview } from '../ui/useEscapeToOverview';
 
 function Scene() {
@@ -77,6 +78,7 @@ export default function Experience() {
             </div>
             <MapChrome />
             <InfoCard />
+            <PortraitChrome />
           </section>
         </div>
       </main>
