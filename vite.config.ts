@@ -8,7 +8,9 @@ function seoPlugin(): Plugin {
   return {
     name: 'portfolio-seo',
     transformIndexHtml(html) {
-      const url = profile.siteUrl.startsWith('http') ? profile.siteUrl : '';
+      // SITE_URL is set by the GitHub Pages workflow; profile.siteUrl is the fallback
+      const site = process.env.SITE_URL || profile.siteUrl;
+      const url = site.startsWith('http') ? site : '';
       return html
         .replaceAll('%SEO_TITLE%', seo.title)
         .replaceAll('%SEO_DESCRIPTION%', seo.description)
@@ -20,7 +22,7 @@ function seoPlugin(): Plugin {
 }
 
 export default defineConfig({
-  // Set BASE_PATH=/repo-name/ when deploying to a GitHub Pages project site.
+  // BASE_PATH=/repo-name/ for a GitHub Pages project site (the deploy workflow sets it).
   base: process.env.BASE_PATH ?? '/',
   plugins: [react(), seoPlugin()],
   build: {

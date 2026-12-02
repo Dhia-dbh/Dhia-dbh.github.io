@@ -47,18 +47,16 @@ The build is a static folder (`dist/`).
 
 - **Vercel:** import the repo, framework preset "Vite". Build `npm run build`, output `dist`.
 - **Netlify:** build command `npm run build`, publish directory `dist`.
-- **GitHub Pages:** for a project site served from `/<repo>/`, build with the base path,
-  then publish `dist/`:
+- **GitHub Pages:** `.github/workflows/deploy.yml` builds and deploys on every push to
+  `master`. It reads the base path and public URL from the Pages settings, so the same
+  workflow works for a user site (repo named `<user>.github.io`, served at the root) and a
+  project site (any repo name, served at `/<repo>/`). One-time setup: push the repo to
+  GitHub, then under Settings, Pages, set Source to "GitHub Actions".
 
-  ```bash
-  BASE_PATH=/<repo>/ npm run build
-  ```
+  To build for a project site by hand: `BASE_PATH=/<repo>/ SITE_URL=https://<user>.github.io/<repo>/ npm run build`.
 
-  A minimal workflow uses `actions/upload-pages-artifact` with `path: dist` followed by
-  `actions/deploy-pages`. Asset paths in the code are relative, so they follow the base.
-
-After deploying, set `profile.siteUrl` in `src/content/site.ts` to the public URL so the
-Open Graph image link becomes absolute.
+Outside the Pages workflow, set `profile.siteUrl` in `src/content/site.ts` to the public URL
+so the Open Graph image link becomes absolute.
 
 ## Swap in your real photos
 
