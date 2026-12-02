@@ -1,7 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { profile } from '../content/site';
 
-type Status = 'idle' | 'sending' | 'sent' | 'error';
+type Status = 'idle' | 'sending' | 'sent' | 'error' | 'slow';
+
+/**
+ * FormSubmit can be slow. After this long the form stops waiting, but the message often
+ * still arrives, so the visitor is told it may.
+ */
+const TIMEOUT_MS = 30_000;
 
 /**
  * Message form. GitHub Pages has no server, so the message goes through FormSubmit, which
@@ -19,9 +25,12 @@ export function ContactForm() {
     if (data.get('_honey')) return;
     const email = String(data.get('email'));
     setStatus('sending');
+    const abort = new AbortController();
+    const timer = window.setTimeout(() => abort.abort(), TIMEOUT_MS);
     try {
       const res = await fetch(profile.contactEndpoint, {
         method: 'POST',
+        signal: abort.signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           email,
@@ -38,7 +47,9 @@ export function ContactForm() {
       setStatus('sent');
       form.reset();
     } catch {
-      setStatus('error');
+      setStatus(abort.signal.aborted ? 'slow' : 'error');
+    } finally {
+      window.clearTimeout(timer);
     }
   };
 
@@ -80,6 +91,17 @@ export function ContactForm() {
         <button type="submit" className="btn btn--primary" disabled={status === 'sending'}>
           {status === 'sending' ? 'Sending…' : 'Send message'}
         </button>
+        {status === 'sending' && (
+          <p className="form__hint" role="status">
+            This can take up to 30 seconds.
+          </p>
+        )}
+        {status === 'slow' && (
+          <p className="form__error" role="alert">
+            This is taking longer than usual. Your message may still arrive. If you don't hear back,
+            email me at <a href={`mailto:${profile.email}`}>{profile.email}</a>.
+          </p>
+        )}
         {status === 'error' && (
           <p className="form__error" role="alert">
             The message didn't go through. Try again, or email me at{' '}

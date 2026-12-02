@@ -875,6 +875,12 @@ button {
   cursor: progress;
 }
 
+.form__hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-dim);
+}
+
 .form__error {
   margin: 0;
   font-size: 0.875rem;
