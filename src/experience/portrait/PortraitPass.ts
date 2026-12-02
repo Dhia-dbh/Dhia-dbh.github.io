@@ -49,6 +49,10 @@ export class PortraitPass {
   private imageAspect: number;
   private time = 0;
   private pointer = { x: 0.5, y: 0.5, px: 0.5, py: 0.5, seen: false, moved: false };
+  /** The WebGL canvas: the trail only takes ink while the pointer is over it. */
+  private canvas: HTMLElement | null = null;
+  /** Frames that stamped ink, exposed to the ?debug checks. */
+  strokes = 0;
   private needsClear = true;
   /** Uniforms of the liquid mask, shared by the portrait and the name layer. */
   private liquid = {
@@ -142,13 +146,36 @@ export class PortraitPass {
     portraitMesh.frustumCulled = false;
     portraitMesh.renderOrder = 1;
     this.scene.add(nameMesh, portraitMesh);
-
-    window.addEventListener('pointermove', this.onPointer, { passive: true });
   }
 
+  /** Starts listening to the pointer. Safe to call again after dispose (React StrictMode). */
+  attach(canvas: HTMLElement) {
+    this.canvas = canvas;
+    window.addEventListener('pointermove', this.onPointer, { passive: true });
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+  }
+
+  private detach() {
+    window.removeEventListener('pointermove', this.onPointer);
+    window.removeEventListener('scroll', this.onScroll);
+    this.canvas = null;
+  }
+
+  /**
+   * Positions are taken relative to the canvas box, which scrolls away at the end of the
+   * page. Outside that box the pointer leaves no ink, and the next stroke starts fresh.
+   */
   private onPointer = (e: PointerEvent) => {
-    const x = e.clientX / window.innerWidth;
-    const y = 1 - e.clientY / window.innerHeight;
+    const r = this.canvas?.getBoundingClientRect();
+    if (!r) return;
+    const inside =
+      e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
+    if (!inside) {
+      this.pointer.seen = false;
+      return;
+    }
+    const x = (e.clientX - r.left) / r.width;
+    const y = 1 - (e.clientY - r.top) / r.height;
     if (!this.pointer.seen) {
       this.pointer.px = x;
       this.pointer.py = y;
@@ -157,6 +184,12 @@ export class PortraitPass {
     this.pointer.x = x;
     this.pointer.y = y;
     this.pointer.moved = true;
+  };
+
+  /** Scrolling moves the canvas under a still pointer: no stroke, start fresh next move. */
+  private onScroll = () => {
+    this.pointer.seen = false;
+    this.pointer.moved = false;
   };
 
   setSize(width: number, height: number, dpr: number) {
@@ -247,6 +280,7 @@ export class PortraitPass {
     u.uFrom.value.set(p.px, p.py);
     u.uTo.value.set(p.x, p.y);
     u.uStrength.value = strength * Math.min(1, opacity * 1.5);
+    if (strength > 0) this.strokes++;
     u.uDecay.value = Math.exp(-Math.min(dt, 0.05) / T.decay);
     u.uTime.value = this.time;
     u.uPrev.value = read.texture;
@@ -272,7 +306,7 @@ export class PortraitPass {
   }
 
   dispose() {
-    window.removeEventListener('pointermove', this.onPointer);
+    this.detach();
     this.targets.forEach((t) => t.dispose());
     [this.trailMat, this.portraitMat, this.nameMat].forEach((m) => m.dispose());
     this.nameTexture.dispose();

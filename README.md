@@ -48,7 +48,7 @@ The build is a static folder (`dist/`).
 - **Vercel:** import the repo, framework preset "Vite". Build `npm run build`, output `dist`.
 - **Netlify:** build command `npm run build`, publish directory `dist`.
 - **GitHub Pages:** `.github/workflows/deploy.yml` builds and deploys on every push to
-  `master`. It reads the base path and public URL from the Pages settings, so the same
+  `main`. It reads the base path and public URL from the Pages settings, so the same
   workflow works for a user site (repo named `<user>.github.io`, served at the root) and a
   project site (any repo name, served at `/<repo>/`). One-time setup: push the repo to
   GitHub, then under Settings, Pages, set Source to "GitHub Actions".

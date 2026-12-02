@@ -8,7 +8,7 @@
     {
       "name": "loader stayed at least 1.5 s",
       "ok": true,
-      "detail": "2715 ms"
+      "detail": "2651 ms"
     },
     {
       "name": "shortcut: CV download, LinkedIn and GitHub icons with external arrows",
@@ -162,32 +162,35 @@
     }
   ],
   "metrics": {
-    "loaderMs": 2715,
+    "loaderMs": 2651,
     "firstLoadTransferKB": 719,
     "fpsOverview": {
-      "fps": 60.0193610842207,
+      "fps": 59.99999999999997,
       "calls": 35,
       "triangles": 52212,
-      "frames": 328
+      "frames": 326,
+      "strokes": 0
     },
     "fpsClouds": {
-      "fps": 59.996129283365974,
+      "fps": 60.007742935264545,
       "calls": 7,
       "triangles": 30824,
-      "frames": 2922
+      "frames": 2854,
+      "strokes": 0
     },
     "fpsPortrait": {
-      "fps": 59.99999999999997,
+      "fps": 60.007742935264545,
       "calls": 10,
       "triangles": 30830,
-      "frames": 3375
+      "frames": 3249,
+      "strokes": 41
     },
     "desktopRequests": [
       "/?debug",
-      "/assets/index-GK_R8zn2.js",
+      "/assets/index-GyGteBOG.js",
       "/assets/index-UPG4Uyfl.css",
       "/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
-      "/assets/Experience-D-Paspfz.js",
+      "/assets/Experience-BK4BIG8T.js",
       "/assets/big-shoulders-display-latin-900-normal-CW8trzgu.woff2",
       "/assets/instrument-sans-latin-wght-italic-BlcgWI5J.woff2",
       "/assets/big-shoulders-display-latin-800-normal-DDUD9Xuh.woff2",
@@ -199,7 +202,7 @@
     "mobileTransferKB": 211,
     "mobileRequests": [
       "/",
-      "/assets/index-GK_R8zn2.js",
+      "/assets/index-GyGteBOG.js",
       "/assets/index-UPG4Uyfl.css",
       "/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
       "/portrait/portrait-a.png",

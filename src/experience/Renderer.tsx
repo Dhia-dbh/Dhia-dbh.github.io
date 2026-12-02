@@ -12,7 +12,7 @@ const PORTRAITS = ['portrait/portrait-a.png', 'portrait/portrait-b.png'];
 
 declare global {
   interface Window {
-    __perf?: { fps: number; calls: number; triangles: number; frames: number };
+    __perf?: { fps: number; calls: number; triangles: number; frames: number; strokes: number };
   }
 }
 
@@ -36,7 +36,12 @@ export function Renderer() {
     }
   });
   const pass = useMemo(() => new PortraitPass(texA, texB), [texA, texB]);
-  useEffect(() => () => pass.dispose(), [pass]);
+  // attach in the effect (not the constructor) so React StrictMode's mount, unmount, mount
+  // in development re-attaches the listeners; three.js re-creates freed GPU resources
+  useEffect(() => {
+    pass.attach(gl.domElement);
+    return () => pass.dispose();
+  }, [pass, gl]);
   useEffect(() => pass.setSize(size.width, size.height, dpr), [pass, size, dpr]);
 
   // Warm-up: wait for the display font, compile every program, then draw a couple of frames.
@@ -95,6 +100,7 @@ export function Renderer() {
         calls: gl.info.render.calls,
         triangles: gl.info.render.triangles,
         frames: (window.__perf?.frames ?? 0) + s.frames,
+        strokes: pass.strokes,
       };
       if (s.debug) {
         s.el ??= document.getElementById('debug');
