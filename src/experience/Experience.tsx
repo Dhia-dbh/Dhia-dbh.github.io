@@ -1,12 +1,14 @@
-import { Suspense } from 'react';
+import { Suspense, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { camera as CAM, overviewView, renderer } from '../config/theme';
+import { camera as CAM, overviewView, renderer, timeline } from '../config/theme';
 import { isDebug } from '../lib/device';
 import { useApp } from '../lib/store';
+import { useScrollTimeline } from '../lib/timeline';
 import { CameraRig } from './camera/CameraRig';
 import { Renderer } from './Renderer';
 import { DebugHooks } from './DebugHooks';
 import { Atmosphere } from './world/Atmosphere';
+import { CloudLayer } from './world/CloudLayer';
 import { Islands } from './world/Islands';
 import { Life } from './world/Life';
 import { Sky } from './world/Sky';
@@ -27,6 +29,7 @@ function Scene() {
       <Islands />
       <Vegetation />
       <Life />
+      <CloudLayer />
       <CameraRig />
       <Renderer />
       {isDebug() && <DebugHooks />}
@@ -34,8 +37,10 @@ function Scene() {
   );
 }
 
-/** Desktop experience: the island map (act 1). */
+/** Desktop experience: pinned WebGL stage for acts 1 to 3. */
 export default function Experience() {
+  const track = useRef<HTMLDivElement>(null);
+  useScrollTimeline(track);
   useEscapeToOverview();
 
   const paused = useApp((s) => s.canvasPaused);
@@ -48,7 +53,7 @@ export default function Experience() {
       <Shortcut />
       <Navbar />
       <main>
-        <div className="track">
+        <div ref={track} className="track" style={{ height: `${timeline.trackLength * 100}vh` }}>
           <section className="stage" aria-label="Interactive island map">
             <div className="stage__canvas" data-hover={hovering} data-paused={paused}>
               <Canvas
