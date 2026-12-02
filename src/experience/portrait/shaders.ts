@@ -24,6 +24,33 @@ const noise = /* glsl */ `
   }
 `;
 
+/**
+ * The liquid shape shared by the portrait reveal and the sheen over the rest of the screen:
+ * the trail buffer read in screen space, wobbled by animated fbm and thresholded into a
+ * soft-edged mask, so the liquid looks continuous across the portrait edge.
+ */
+const liquid = /* glsl */ `
+  uniform sampler2D uTrail;
+  uniform float uAspect;
+  uniform float uTime;
+  uniform float uThreshold;
+  uniform float uEdge;
+  uniform float uNoiseScale;
+  uniform float uNoiseAmount;
+  uniform float uEnabled;
+  ${noise}
+  float liquidMask(vec2 suv) {
+    vec2 q = suv * vec2(uAspect, 1.0) * uNoiseScale;
+    float n = fbm(q + vec2(uTime * 0.18, -uTime * 0.13));
+    float n2 = fbm(q * 1.7 - vec2(uTime * 0.11, uTime * 0.16));
+    vec2 wobble = (vec2(n, n2) - 0.5) * 0.035;
+    float t = texture2D(uTrail, suv + wobble).r;
+    float m = smoothstep(uThreshold - uEdge, uThreshold + uEdge,
+      t + (n - 0.5) * uNoiseAmount * smoothstep(0.02, 0.25, t));
+    return m * uEnabled;
+  }
+`;
+
 export const fullscreenVertex = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -87,39 +114,20 @@ export const portraitVertex = /* glsl */ `
 `;
 
 /**
- * Liquid reveal: the trail buffer is read in screen space, wobbled by animated fbm, and
- * thresholded into a soft-edged mask that blends portrait A into portrait B. Both alphas
- * are respected, and a faint meniscus brightens the moving edge.
+ * Liquid reveal: inside the liquid mask portrait A turns into portrait B. Both alphas are
+ * respected, and a faint meniscus brightens the moving edge.
  */
 export const portraitFragment = /* glsl */ `
   uniform sampler2D uA;
   uniform sampler2D uB;
-  uniform sampler2D uTrail;
   uniform vec2 uResolution;
-  uniform float uTime;
   uniform float uOpacity;
-  uniform float uLift;
-  uniform float uThreshold;
-  uniform float uEdge;
-  uniform float uNoiseScale;
-  uniform float uNoiseAmount;
-  uniform float uEnabled;
   varying vec2 vUv;
-  ${noise}
+  ${liquid}
   void main() {
-    vec2 uv = vUv;
-    vec4 a = texture2D(uA, uv);
-    vec4 b = texture2D(uB, uv);
-
-    vec2 suv = gl_FragCoord.xy / uResolution;
-    vec2 q = suv * vec2(uResolution.x / uResolution.y, 1.0) * uNoiseScale;
-    float n = fbm(q + vec2(uTime * 0.18, -uTime * 0.13));
-    float n2 = fbm(q * 1.7 - vec2(uTime * 0.11, uTime * 0.16));
-    vec2 wobble = (vec2(n, n2) - 0.5) * 0.035;
-    float t = texture2D(uTrail, suv + wobble).r;
-    float m = smoothstep(uThreshold - uEdge, uThreshold + uEdge, t + (n - 0.5) * uNoiseAmount * smoothstep(0.02, 0.25, t));
-    m *= uEnabled;
-
+    vec4 a = texture2D(uA, vUv);
+    vec4 b = texture2D(uB, vUv);
+    float m = liquidMask(gl_FragCoord.xy / uResolution);
     vec4 col = mix(a, b, m);
     float rim = smoothstep(0.0, 0.5, m) * smoothstep(1.0, 0.5, m);
     col.rgb += rim * 0.18 * vec3(1.0, 0.85, 0.6);
@@ -129,17 +137,47 @@ export const portraitFragment = /* glsl */ `
   }
 `;
 
-/** Full-screen name texture behind the portrait. */
+/**
+ * Full-screen layer behind the portrait: the name in large type, plus the liquid itself
+ * wherever the cursor passed. Inside the liquid the letters bend like seen through water
+ * and take the lamp color, and a faint moonlit sheen with a bright meniscus shows the
+ * liquid over the night sky.
+ */
 export const nameFragment = /* glsl */ `
   uniform sampler2D uMap;
   uniform float uOpacity;
   uniform float uLift;
+  uniform vec2 uTexel;
+  uniform vec3 uLamp;
+  uniform vec3 uSheen;
+  uniform float uRefraction;
   varying vec2 vUv;
+  ${liquid}
   void main() {
-    vec4 c = texture2D(uMap, vUv - vec2(0.0, uLift));
+    float m = 0.0;
+    vec2 grad = vec2(0.0);
+    if (uEnabled > 0.5 && texture2D(uTrail, vUv).r > 0.004) {
+      m = liquidMask(vUv);
+      grad = vec2(
+        texture2D(uTrail, vUv + vec2(uTexel.x, 0.0)).r - texture2D(uTrail, vUv - vec2(uTexel.x, 0.0)).r,
+        texture2D(uTrail, vUv + vec2(0.0, uTexel.y)).r - texture2D(uTrail, vUv - vec2(0.0, uTexel.y)).r
+      ) / (2.0 * uTexel);
+    }
+    vec4 c = texture2D(uMap, vUv - vec2(0.0, uLift) - grad * uRefraction * m);
     // soft vertical falloff so the type sinks into the night towards the bottom
-    float fade = mix(0.55, 1.0, smoothstep(0.15, 0.6, vUv.y));
-    gl_FragColor = vec4(c.rgb, c.a * uOpacity * fade);
+    float nameA = c.a * mix(0.55, 1.0, smoothstep(0.15, 0.6, vUv.y));
+    vec3 nameCol = mix(c.rgb, uLamp, m * 0.9);
+
+    vec3 nrm = normalize(vec3(-grad * 0.025, 1.0));
+    vec3 light = normalize(vec3(-0.55, 0.65, 0.55));
+    float spec = pow(max(dot(reflect(-light, nrm), vec3(0.0, 0.0, 1.0)), 0.0), 18.0);
+    // the meniscus only on a solid body of liquid, so a fading stroke shrinks instead of
+    // leaving a wire outline behind
+    float rim = smoothstep(0.0, 0.5, m) * smoothstep(1.0, 0.5, m) * smoothstep(0.2, 0.55, length(grad) * 0.02 + m * 0.5);
+    float sheenA = m * 0.11 + rim * 0.26 + spec * m * 0.45;
+
+    vec3 col = mix(uSheen, nameCol, nameA);
+    gl_FragColor = vec4(col, max(nameA, sheenA) * uOpacity);
     #include <colorspace_fragment>
   }
 `;

@@ -15,6 +15,7 @@ import { islandsStyle, timeline } from '../../config/theme';
 import { useApp } from '../../lib/store';
 import { scrollToTop, tl } from '../../lib/timeline';
 import { shared } from './atmosphere';
+import { IslandProps } from './Props';
 import { getWorld, type BuiltIsland } from './world';
 
 const hoverColor = new Color(islandsStyle.hoverEmissive);
@@ -83,6 +84,7 @@ function IslandMesh({ b }: { b: BuiltIsland }) {
         position={lo}
         scale={islandsStyle.landmarkScale}
       />
+      <IslandProps b={b} />
       <Html position={[lo.x, b.top + 2.2, lo.z]} center pointerEvents="none" zIndexRange={[20, 10]}>
         <div className="island-label" data-visible={showLabel} aria-hidden="true">
           <span className="island-label__title">{b.content.mapLabel}</span>

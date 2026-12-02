@@ -108,7 +108,7 @@ export const celestial = {
   sunDusk: [0.18, 0.06, -1] as Vec3,
   sunNight: [0.1, -0.35, -1] as Vec3,
   /** The moon takes over as key light at night. */
-  moon: [-0.42, 0.3, -1] as Vec3,
+  moon: [-0.36, 0.42, -1] as Vec3,
   sunSize: 0.035,
   moonSize: 0.022,
 };
@@ -234,7 +234,7 @@ export const trail = {
   /** Seconds for the trail to fall to ~37% (exponential decay time constant). */
   decay: 1.0,
   /** Brush radius as a fraction of the viewport height. */
-  radius: 0.085,
+  radius: 0.115,
   strength: 0.85,
   /** How much the trail diffuses each frame (0 to 1). */
   spread: 0.55,
@@ -245,7 +245,13 @@ export const trail = {
   noiseScale: 3.2,
   noiseAmount: 0.24,
   /** Portrait height as a fraction of the viewport height. */
-  portraitHeight: 0.9,
+  portraitHeight: 0.86,
+  /** Vertical centre of the name, from the top of the viewport (0 to 1). */
+  nameY: 0.27,
+  /** How strongly the liquid bends the name behind it. */
+  refraction: 0.0016,
+  /** Color of the liquid sheen over the night sky. */
+  sheen: '#cfe0ff',
 };
 
 /** UI palette shared with CSS custom properties (see styles/global.css). */
@@ -261,6 +267,15 @@ export const renderer = {
 };
 
 /** Landmark materials (flat vertex colors). */
+/** The hackathon crew on the Projects island. */
+export const crewColors = {
+  skin: ['#c68a62', '#a8714f', '#d9a27c'],
+  hair: '#2a211c',
+  shirts: ['#3f6fb0', '#d9534f', '#2f8f8a'],
+  pants: '#2b3343',
+  check: '#f4f1e6',
+};
+
 export const landmarkColors = {
   stone: '#e9e1cf',
   stoneDark: '#c9bfa8',
@@ -285,6 +300,8 @@ export const landmarkColors = {
   serverRack: '#2b3343',
   books: ['#c0504d', '#3f6fb0', '#7fae4c', '#e9b949', '#7d5ba6', '#2f8f8a', '#d0703c'],
   pages: '#f4ecd8',
+  copper: '#5f9e8b',
+  signBoard: '#f7f8fa',
   ledGreen: '#59f0a5',
   ledCyan: '#5ad1ff',
   signalRed: '#ff5a4f',

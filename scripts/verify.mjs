@@ -73,6 +73,30 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   await page.screenshot({ path: `${out}/02-overview.png` });
   const overviewCam = await camera();
 
+  // recruiter shortcut: CV download plus icon links that announce they open a new tab
+  const shortcut = await page.evaluate(() =>
+    [...document.querySelectorAll('.shortcut a')].map((a) => ({
+      name: a.getAttribute('aria-label') ?? a.textContent.trim(),
+      download: a.hasAttribute('download'),
+      external: a.target === '_blank',
+      arrow: !!a.querySelector('.icon-ext'),
+    })),
+  );
+  check(
+    'shortcut: CV download, LinkedIn and GitHub icons with external arrows',
+    shortcut.length === 3 &&
+      shortcut[0].download &&
+      shortcut.slice(1).every((l) => l.external && l.arrow),
+    shortcut.map((l) => l.name).join(', '),
+  );
+  const unmarked = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('#root a[target="_blank"]')].filter(
+        (a) => !a.querySelector('.icon-ext'),
+      ).length,
+  );
+  check('every external link shows the external arrow', unmarked === 0, `${unmarked} without`);
+
   // FPS at overview
   await wait(page, 2500);
   metrics.fpsOverview = await page.evaluate(() => window.__perf);
@@ -148,12 +172,12 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   check('click on empty ocean returns to overview', (await state()).mode === 'overview');
 
   // keyboard
-  await page.getByRole('button', { name: 'Projects', exact: true }).focus();
+  await page.getByRole('button', { name: 'Hackathons', exact: true }).focus();
   await page.keyboard.press('Enter');
   await wait(page, 2000);
   s = await state();
   check('keyboard Enter on navbar item focuses island', s.focusedId === 'projects');
-  await page.screenshot({ path: `${out}/07-keyboard-projects.png` });
+  await page.screenshot({ path: `${out}/07-keyboard-hackathons.png` });
 
   // scrolling while focused returns to overview first, then the path continues
   await page.mouse.move(400, 450);

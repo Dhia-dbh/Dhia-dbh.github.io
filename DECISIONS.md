@@ -5,27 +5,33 @@ Choices made while building the prototype, with the reason for each. Anything ma
 
 ## Content
 
-- **Seven islands, one per theme the documents support:** Education (ISIMM), Industry
-  (Proxym Group and OZEOL.com internships), Projects (AWS deployment, Arabic NLP,
-  hackathons), EEG challenge, Research stay (TU Chemnitz thesis), Skills, Research
-  interests.
-- **No Startup or Personal interests island.** Nothing in the CV or its supporting
-  documents mentions a startup, entrepreneurship or hobbies, and inventing them would put
-  false claims on a recruiter-facing site. The slots went to Industry and the EEG challenge.
-- **The EEG challenge gets its own island** instead of sitting inside Projects. It is the
-  strongest single result (top 4% of 1,199), spans two editions, and is the subject of a
-  research interest.
-- **Research interests** come from the commented `Research interests` line in the CV (EEG
-  decoding, agentic AI, intelligent automation, ML for batteries) plus explainable AI from
-  the thesis.
-- **Supporting documents were read for context only.** Facts that appear only there are
-  not on the site, and no text is copied from them.
+- **Islands are teasers, not the CV.** Each card has one line of summary, at most three
+  bullets with the impact first, and the dates. The goal is to make a visitor want the CV,
+  which is one click away in the top-right corner.
+- **Seven islands:** Education (ISIMM), Industry (Proxym Group and OZEOL internships),
+  Hackathons and side projects, EEG challenge, Research stay (TU Chemnitz), Skills, Research
+  interests. The Projects island is labelled Hackathons because that is what it shows.
+- **No Startup or Personal interests island.** Nothing in the CV, the GitHub profile README
+  or the supporting documents mentions a startup or hobbies, and inventing them would put
+  false claims on a recruiter-facing site.
+- **The EEG challenge gets its own island.** It is the strongest single result (top 4% of
+  1,199) and the clearest example of working well under constraints.
+- **Facts from the motivation letter and the GitHub profile README, published with your
+  approval:** the NeurIPS Brain and Body Workshop affiliation, the Meta FAIR sponsored track,
+  "ahead of several university lab teams", the 4 GB laptop GPU with Kaggle's free GPUs, 15+
+  hackathons, IEEEXtreme 2022, EducationAi and BtalaLos. No letter text is copied.
+- **About me** follows your own words: a software engineer who enjoys building software,
+  automating workflows and training AI models on EEG, interested in EEG research in medicine.
+- **Status line:** "Open to software and AI engineering roles, and to EEG research in
+  medicine", from the README badge ("Open to AI and Software Engineering roles") and your
+  stated interest in medical EEG research.
 - **Supervisors and referees are not named.** They are third parties. The site names the
   institutions only.
-- **Status line (confirm):** "Open to AI engineering roles and PhD positions" is an
-  assumption. Edit `profile.status` in `src/content/site.ts` if that is wrong.
+- **Slideshow and LinkedIn post slots** exist on every island (`gallery` and `linkedinPost`
+  in `site.ts`). They stay hidden on the live site until filled, and show a dashed
+  placeholder in `npm run dev` so you can see where they go.
 - **House style:** the CV repo's `CLAUDE.md` bans semicolons and long dashes in visible
-  text. The site follows the same rule (checked in the build output).
+  text. The site follows the same rule.
 
 ## CV download
 
@@ -49,6 +55,9 @@ Choices made while building the prototype, with the reason for each. Anything ma
   back onto the scroll path over 1.1 s, then the timeline continues.
 - **Navbar or island click during the scroll acts** (while the navbar is still visible)
   scrolls back to the top and then opens that island.
+- **External links** always show a small arrow and tell screen readers "(opens in a new
+  tab)". The top-right shortcut is a CV download button plus LinkedIn and GitHub icons, each
+  with that arrow. Email and the CV download are not external, so they have no arrow.
 - **Focus management:** the card announces itself through a polite live region. Esc or
   "Back to map" moves keyboard focus back to the navbar if it was inside the card.
 
@@ -74,6 +83,13 @@ Choices made while building the prototype, with the reason for each. Anything ma
 - **The name behind the portrait is drawn into a canvas texture** inside the portrait pass.
   HTML cannot sit between two layers of a single canvas. The DOM still has the name as text
   for screen readers and search engines.
+- **The liquid is visible everywhere, not only over the portrait.** The first version only
+  showed the reveal over the face, and the placeholder sweaters were the same navy in both
+  images, so moving the mouse over most of the screen seemed to do nothing. Now the layer
+  behind the portrait bends the name like water, turns the letters lamp amber and draws a
+  faint moonlit sheen with a meniscus. Portrait B's placeholder prints its darkest tones
+  violet so the reveal shows on the clothes too. The name sits above the head (the head
+  only overlaps the bottom of the middle letters) and the moon moved up to clear it.
 - **Liquid trail:** two half-float render targets at 35% of the viewport, ping-ponged each
   frame. The brush is a gaussian stamped along the segment between the last two pointer
   positions (continuous strokes, no hard dots). The buffer drifts along a noise flow,
@@ -88,12 +104,19 @@ Choices made while building the prototype, with the reason for each. Anything ma
 - **No tone mapping** (`flat`), so palette hex values render as written.
 - **No shadows and no bloom.** Additive glow sprites fake bloom around lamps and beacons.
   This keeps the frame cheap and the bundle small.
+- **Landmarks tell the story:** the university is a neoclassical hall with a portico, wings
+  and a copper dome. Flags (Tunisia on the university, Germany on the research lab) are
+  drawn on a canvas and wave with a vertex shader. The research island has a signboard with
+  the TU Chemnitz and MST lab logos (`scripts/gen-sign.py`), lit at night. On the
+  Hackathons island two people hold a giant "1ST PRIZE" check while a third throws a trophy
+  up and catches it. Landmarks declare anchor points for these props and clearings that
+  keep trees out of the way (for example in front of the batteries).
 - **Window lights switch on one by one:** each window has a random threshold on the night
   ramp. LEDs on the server racks and the battery gauges are always on.
 - **Water** is flat-shaded with screen-space derivatives (no extra vertices). Shoreline
   foam and shallow tint come from a coast-proximity texture computed once from the island
   height functions.
-- **Draw calls:** about 28 in overview (one terrain and one merged landmark per island,
+- **Draw calls:** about 35 in overview (one terrain and one merged landmark per island,
   one mesh for every window, instanced trees, rocks, buoys and birds, one cloud mesh).
 - **DPR clamped to 1.5.** MSAA on for crisp low-poly edges.
 - **Shader warm-up:** `renderer.compileAsync` on both scenes and the trail scene, then two

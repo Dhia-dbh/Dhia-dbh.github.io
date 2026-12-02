@@ -1,38 +1,66 @@
 import { profile } from '../content/site';
+import {
+  ExternalLink,
+  IconDownload,
+  IconGitHub,
+  IconLinkedIn,
+  IconMail,
+  IconMonitor,
+} from './icons';
 
-/** Lightweight static page for phones, tablets and browsers without WebGL2. */
+/**
+ * Lightweight static page for phones, tablets and browsers without WebGL2: the portrait in
+ * front of the name (like the desktop finale), one row of icon buttons and one sentence.
+ */
 export function MobileFallback() {
   return (
     <main className="lite">
-      <header className="lite__head">
+      <header className="lite__hero">
         <h2 className="lite__name">
           {profile.nameLines.map((line) => (
             <span key={line}>{line}</span>
           ))}
         </h2>
-        <p className="lite__role">
-          {profile.role}, {profile.focus}
-        </p>
+        <img
+          className="lite__portrait"
+          src="portrait/portrait-a.png"
+          alt={`Portrait of ${profile.name}`}
+          width={1000}
+          height={1250}
+          decoding="async"
+        />
       </header>
+
+      <p className="lite__role">
+        {profile.role}, {profile.focus}
+      </p>
+
+      <nav className="lite__links" aria-label="CV and profiles">
+        <a className="lite__btn lite__btn--cv" href={profile.links.cv} download>
+          <IconDownload size={20} />
+          CV
+          <span className="sr-only"> (download PDF)</span>
+        </a>
+        <a
+          className="lite__btn"
+          href={`mailto:${profile.email}`}
+          aria-label={`Email ${profile.email}`}
+        >
+          <IconMail size={22} />
+        </a>
+        <ExternalLink className="lite__btn" href={profile.links.linkedin} label="LinkedIn">
+          <IconLinkedIn size={21} />
+        </ExternalLink>
+        <ExternalLink className="lite__btn" href={profile.links.github} label="GitHub">
+          <IconGitHub size={22} />
+        </ExternalLink>
+      </nav>
 
       <p className="lite__summary">{profile.tagline}</p>
 
-      <nav className="lite__links" aria-label="Profiles and CV">
-        <a className="lite__cv" href={profile.links.cv} download>
-          Download CV (PDF)
-        </a>
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        <a href={profile.links.linkedin} rel="noopener" target="_blank">
-          LinkedIn
-        </a>
-        <a href={profile.links.github} rel="noopener" target="_blank">
-          GitHub
-        </a>
-      </nav>
-
       <p className="lite__note">
-        The full site is an interactive 3D island map built for larger screens. Open it on a laptop
-        or desktop to explore it.
+        <IconMonitor size={16} />
+        Open on a computer to explore the 3D islands.
       </p>
     </main>
   );

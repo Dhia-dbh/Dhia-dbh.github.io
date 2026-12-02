@@ -1,5 +1,6 @@
 import {
   CanvasTexture,
+  Color,
   HalfFloatType,
   LinearFilter,
   Mesh,
@@ -49,6 +50,17 @@ export class PortraitPass {
   private time = 0;
   private pointer = { x: 0.5, y: 0.5, px: 0.5, py: 0.5, seen: false, moved: false };
   private needsClear = true;
+  /** Uniforms of the liquid mask, shared by the portrait and the name layer. */
+  private liquid = {
+    uTrail: { value: null as Texture | null },
+    uAspect: { value: 1 },
+    uTime: { value: 0 },
+    uThreshold: { value: T.threshold },
+    uEdge: { value: T.edge },
+    uNoiseScale: { value: T.noiseScale },
+    uNoiseAmount: { value: T.noiseAmount },
+    uEnabled: { value: 1 },
+  };
 
   constructor(texA: Texture, texB: Texture) {
     const img = texA.image as { width: number; height: number };
@@ -61,6 +73,7 @@ export class PortraitPass {
         depthBuffer: false,
       });
     this.targets = [rt(), rt()];
+    this.liquid.uTrail.value = this.targets[0].texture;
 
     this.trailMat = new ShaderMaterial({
       uniforms: {
@@ -90,9 +103,14 @@ export class PortraitPass {
     this.nameTexture.generateMipmaps = false;
     this.nameMat = new ShaderMaterial({
       uniforms: {
+        ...this.liquid,
         uMap: { value: this.nameTexture },
         uOpacity: { value: 0 },
         uLift: { value: 0 },
+        uTexel: { value: new Vector2(1, 1) },
+        uLamp: { value: new Color(ui.lamp) },
+        uSheen: { value: new Color(T.sheen) },
+        uRefraction: { value: T.refraction },
       },
       vertexShader: fullscreenVertex,
       fragmentShader: nameFragment,
@@ -106,19 +124,12 @@ export class PortraitPass {
 
     this.portraitMat = new ShaderMaterial({
       uniforms: {
+        ...this.liquid,
         uA: { value: texA },
         uB: { value: texB },
-        uTrail: { value: this.targets[0].texture },
         uRect: { value: new Vector4(-0.5, -1, 0.5, 0.8) },
         uResolution: { value: new Vector2(1, 1) },
-        uTime: { value: 0 },
         uOpacity: { value: 0 },
-        uLift: { value: 0 },
-        uThreshold: { value: T.threshold },
-        uEdge: { value: T.edge },
-        uNoiseScale: { value: T.noiseScale },
-        uNoiseAmount: { value: T.noiseAmount },
-        uEnabled: { value: 1 },
       },
       vertexShader: portraitVertex,
       fragmentShader: portraitFragment,
@@ -158,6 +169,8 @@ export class PortraitPass {
     this.needsClear = true;
     this.trailMat.uniforms.uTexel.value.set(1 / tw, 1 / th);
     this.trailMat.uniforms.uAspect.value = width / height;
+    this.liquid.uAspect.value = width / height;
+    this.nameMat.uniforms.uTexel.value.set(1 / tw, 1 / th);
     this.portraitMat.uniforms.uResolution.value.set(width * dpr, height * dpr);
 
     // Portrait anchored to the bottom edge, centred, a fixed share of the viewport height.
@@ -187,8 +200,8 @@ export class PortraitPass {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = ui.text;
-    // sits at eye level, so the head covers the middle letters
-    ctx.fillText(text, W / 2, H * 0.43);
+    // above the head, which overlaps only the bottom of the middle letters
+    ctx.fillText(text, W / 2, H * T.nameY);
     this.nameTexture.needsUpdate = true;
   }
 
@@ -206,8 +219,8 @@ export class PortraitPass {
     this.nameMat.uniforms.uOpacity.value = Math.min(1, opacity * 1.15) * 0.94;
     this.nameMat.uniforms.uLift.value = -lift * 0.6;
     this.portraitMat.uniforms.uOpacity.value = opacity;
-    this.portraitMat.uniforms.uTime.value = this.time;
-    this.portraitMat.uniforms.uEnabled.value = reduced ? 0 : 1;
+    this.liquid.uTime.value = this.time;
+    this.liquid.uEnabled.value = reduced ? 0 : 1;
     const rect = this.portraitMat.uniforms.uRect.value as Vector4;
     const ph = T.portraitHeight * 2;
     rect.y = -1 - lift * 2;
@@ -245,7 +258,7 @@ export class PortraitPass {
     gl.render(this.trailScene, this.camera);
     gl.setRenderTarget(null);
     this.targets = [write, read];
-    this.portraitMat.uniforms.uTrail.value = write.texture;
+    this.liquid.uTrail.value = write.texture;
   }
 
   /** Called when the portrait is hidden so an old stroke does not flash on return. */

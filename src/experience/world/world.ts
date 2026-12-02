@@ -23,6 +23,8 @@ export interface BuiltIsland {
   landmarkOrigin: Vector3;
   /** Top of the landmark in world space, used for labels and camera framing. */
   top: number;
+  /** Landmark anchors (flagpole top, signboard, crew spots) in world space. */
+  anchors: Record<string, Vector3>;
 }
 
 export interface World {
@@ -44,6 +46,7 @@ let cached: World | null = null;
 export function getWorld(): World {
   if (cached) return cached;
 
+  const scale = islandsStyle.landmarkScale;
   const built: BuiltIsland[] = islands.map((content) => {
     const island = generateIsland(content.seed, content.radius);
     const landmark = buildLandmark(content.landmark, content.seed);
@@ -53,17 +56,33 @@ export function getWorld(): World {
       island.plateauY,
       origin.z + island.landmarkAt[1],
     );
+    const anchors = Object.fromEntries(
+      Object.entries(landmark.anchors).map(([name, v]) => [
+        name,
+        v.clone().multiplyScalar(scale).add(landmarkOrigin),
+      ]),
+    );
+    // keep trees out of the landmark's clearings (island-local coordinates)
+    const [ax, az] = island.landmarkAt;
+    const clearings = landmark.clearings.map(([x, z, r]) => [
+      ax + x * scale,
+      az + z * scale,
+      r * scale,
+    ]);
+    island.trees = island.trees.filter(
+      (t) => !clearings.some(([cx, cz, r]) => Math.hypot(t.x - cx, t.z - cz) < r),
+    );
     return {
       content,
       island,
       landmark,
       origin,
       landmarkOrigin,
-      top: landmarkOrigin.y + landmark.height * islandsStyle.landmarkScale,
+      top: landmarkOrigin.y + landmark.height * scale,
+      anchors,
     };
   });
 
-  const scale = islandsStyle.landmarkScale;
   const m = new Matrix4();
   const lightParts = built.map((b) => {
     const g = b.landmark.lights.clone();

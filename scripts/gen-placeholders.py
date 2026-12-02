@@ -167,9 +167,11 @@ dot_r = 0.62 * np.sqrt(np.clip(lum, 0, 1))
 dots = np.clip((dot_r - dist) * 8 + 0.5, 0, 1)
 
 posterized = np.floor(lum * 4) / 3
-tone = np.clip(0.55 * posterized + 0.45 * dots, 0, 1)
+# Floor lifted so even the darkest areas (the sweater) print as violet-rose with dots and
+# stay clearly different from portrait A under the cursor reveal.
+tone = 0.3 + 0.7 * np.clip(0.55 * posterized + 0.45 * dots, 0, 1)
 
-ink = np.array([0.12, 0.09, 0.32])  # deep indigo
+ink = np.array([0.2, 0.12, 0.46])  # violet ink
 mid = np.array([0.86, 0.29, 0.42])  # signal rose
 paper = np.array([1.0, 0.8, 0.5])  # lamplight amber
 t = tone[..., None]

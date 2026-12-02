@@ -33,6 +33,10 @@ export interface LandmarkBuild {
   lights: BufferGeometry;
   glows: Glow[];
   height: number;
+  /** Named points in landmark space for separate props (flags, signs, the crew). */
+  anchors: Record<string, Vector3>;
+  /** Circles (x, z, radius) in landmark space where no trees may grow. */
+  clearings: [number, number, number][];
 }
 
 type Face = 'front' | 'back' | 'left' | 'right';
@@ -48,6 +52,8 @@ class Kit {
   private lights: BufferGeometry[] = [];
   glows: Glow[] = [];
   height = 0;
+  anchors: Record<string, Vector3> = {};
+  clearings: [number, number, number][] = [];
   readonly rng: Rng;
 
   constructor(seed: number) {
@@ -198,53 +204,102 @@ class Kit {
     return this;
   }
 
+  anchor(name: string, x: number, y: number, z: number) {
+    this.anchors[name] = new Vector3(x, y, z);
+    return this;
+  }
+
+  /** Keeps trees out of a circle, so props and facades stay visible. */
+  clear(x: number, z: number, r: number) {
+    this.clearings.push([x, z, r]);
+    return this;
+  }
+
   build(): LandmarkBuild {
     const solid = mergeGeometries(this.solids, false)!;
     const lights = mergeGeometries(this.lights, false)!;
     this.solids.forEach((g) => g.dispose());
     this.lights.forEach((g) => g.dispose());
     solid.computeBoundingSphere();
-    return { solid, lights, glows: this.glows, height: this.height };
+    return {
+      solid,
+      lights,
+      glows: this.glows,
+      height: this.height,
+      anchors: this.anchors,
+      clearings: this.clearings,
+    };
   }
 }
 
+/** A neoclassical university hall: portico and pediment, two wings, a copper dome. */
 function university(k: Kit) {
-  k.box(8.6, 0.35, 6.4, C.stoneDark, 0, 0, 0.3).box(8, 0.35, 5.8, C.stone, 0, 0.35, 0.3);
-  k.box(6.6, 3.3, 4.2, C.stone, 0, 0.7, 0);
-  for (let i = 0; i < 6; i++) k.cyl(0.22, 0.25, 3.0, 7, C.column, -2.6 + i * 1.04, 0.7, 2.75);
-  k.box(7.1, 0.45, 5.4, C.stoneDark, 0, 3.7, 0.3);
-  k.prism(7.1, 1.35, 5.4, C.roof, 0, 4.15, 0.3);
-  // clock tower
-  k.box(1.7, 3.6, 1.7, C.stone, 0, 4.0, -1.2);
-  k.add(new ConeGeometry(1.45, 1.8, 4), C.roof, 0, 8.5, -1.2, 0, Math.PI / 4);
-  k.cyl(0.03, 0.03, 1.6, 4, C.metalDark, 0, 9.3, -1.2);
-  k.box(0.75, 0.42, 0.04, C.roofWarm, 0.38, 10.4, -1.2);
+  // stepped plinth and front stairs
+  k.box(9.2, 0.3, 6.0, C.stoneDark, 0, 0, 0.1).box(8.6, 0.3, 5.4, C.stone, 0, 0.3, 0);
+  k.box(3.6, 0.2, 0.45, C.stone, 0, 0.2, 2.9).box(3.8, 0.2, 0.45, C.stoneDark, 0, 0, 3.3);
+
+  // central hall
+  k.box(3.8, 3.3, 3.6, C.stone, 0, 0.6, -0.5);
+  k.box(4.1, 0.3, 3.9, C.stoneDark, 0, 3.9, -0.5);
+  k.box(0.9, 1.6, 0.05, C.metalDark, 0, 0.6, 1.32);
+
+  // wings with gabled roofs facing the front
+  for (const sx of [-1, 1]) {
+    const x = sx * 3.05;
+    k.box(2.3, 2.6, 3.2, C.stone, x, 0.6, -0.6);
+    k.box(2.5, 0.22, 3.4, C.stoneDark, x, 3.2, -0.6);
+    k.prism(3.4, 0.75, 2.5, C.roof, x, 3.42, -0.6, Math.PI / 2);
+    k.facade(x, -0.6, 2.3, 3.2, ['front'], {
+      y0: 1.35,
+      rows: 2,
+      rowH: 0.95,
+      cols: 2,
+      winW: 0.42,
+      winH: 0.62,
+    });
+    k.facade(x, -0.6, 2.3, 3.2, [sx < 0 ? 'left' : 'right'], {
+      y0: 1.35,
+      rows: 2,
+      rowH: 0.95,
+      cols: 3,
+      winW: 0.42,
+      winH: 0.62,
+    });
+  }
+
+  // portico: four columns, entablature, triangular pediment with a round window
+  for (let i = 0; i < 4; i++) k.cyl(0.19, 0.22, 2.75, 8, C.column, -1.35 + i * 0.9, 0.6, 2.2);
+  k.box(3.9, 0.4, 1.55, C.stoneDark, 0, 3.35, 1.75);
+  k.prism(1.55, 0.85, 3.9, C.stone, 0, 3.75, 1.75, Math.PI / 2);
   k.light(
-    new CylinderGeometry(0.48, 0.48, 0.06, 14).rotateX(Math.PI / 2),
+    new CylinderGeometry(0.26, 0.26, 0.05, 14).rotateX(Math.PI / 2),
     0,
-    6.6,
-    -0.32,
+    4.08,
+    2.54,
     0,
     '#fff1c4',
     0.3,
   );
-  k.facade(0, 0, 6.6, 4.2, ['left', 'right'], {
-    y0: 1.9,
+  k.facade(0, -0.5, 3.8, 3.6, ['left', 'right'], {
+    y0: 1.6,
     rows: 2,
-    rowH: 1.2,
-    cols: 3,
-    winW: 0.55,
-    winH: 0.75,
+    rowH: 1.05,
+    cols: 2,
+    winW: 0.45,
+    winH: 0.7,
   });
-  k.facade(0, 0, 6.6, 4.2, ['front'], {
-    y0: 1.9,
-    rows: 2,
-    rowH: 1.2,
-    cols: 4,
-    winW: 0.5,
-    winH: 0.75,
-  });
-  k.glow(0, 6.6, -0.2, '#fff1c4', 2.2);
+
+  // dome on a drum, lantern and flagpole
+  k.cyl(1.25, 1.3, 0.85, 14, C.stone, 0, 4.2, -0.5);
+  k.box(2.9, 0.12, 0.12, C.stoneDark, 0, 4.85, -0.5);
+  k.add(new SphereGeometry(1.25, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), C.copper, 0, 5.05, -0.5);
+  k.cyl(0.24, 0.28, 0.45, 8, C.stone, 0, 6.25, -0.5);
+  k.cone(0.32, 0.4, 8, C.copper, 0, 6.7, -0.5);
+  k.cyl(0.035, 0.035, 2.3, 5, C.metalDark, 0, 7.0, -0.5);
+  k.anchor('flag', 0, 9.25, -0.5);
+
+  k.glow(0, 4.08, 2.7, '#fff1c4', 1.8);
+  k.clear(0, 3.6, 3.2);
 }
 
 function observatory(k: Kit) {
@@ -271,6 +326,15 @@ function observatory(k: Kit) {
     winW: 0.6,
     winH: 0.9,
   });
+  // flagpole on the lab roof
+  k.cyl(0.04, 0.04, 2.6, 5, C.metalDark, -3.8, 2.65, -0.3);
+  k.anchor('flag', -3.8, 5.2, -0.3);
+  // signboard for the university and lab logos, lit at night (posts reach into the slope)
+  for (const px of [0.15, 3.95]) k.cyl(0.08, 0.08, 2.0, 6, C.metalDark, px, -1.1, 3.0);
+  k.box(4.9, 2.2, 0.12, C.metalDark, 2.05, 0.75, 3.0);
+  k.anchor('sign', 2.05, 1.85, 3.07);
+  k.glow(2.05, 3.15, 3.4, '#fff1c4', 1.6);
+  k.clear(-2.1, 4.4, 2.8).clear(2.05, 4.8, 3.2);
   // battery cells: the thesis was about battery state of charge
   for (let i = 0; i < 3; i++) {
     const x = -3.2 + i * 1.1;
@@ -410,8 +474,11 @@ function workshop(k: Kit) {
     );
   }
   k.box(0.6, 0.35, 0.6, C.metalDark, gx, 0, gz);
-  k.box(0.9, 0.9, 0.9, C.crate, 1.6, 0, 2.6, 0.4).box(0.7, 0.7, 0.7, C.crate, 1.7, 0.9, 2.5, 0.1);
+  k.box(0.9, 0.9, 0.9, C.crate, 3.4, 0, 1.6, 0.4).box(0.7, 0.7, 0.7, C.crate, 3.5, 0.9, 1.5, 0.1);
   k.glow(2.8, 7.4, -0.8, C.signalRed, 1.4, true);
+  // the hackathon crew stands here: two hold the prize check, one tosses the trophy
+  k.anchor('check', -1.0, 0, 2.95).anchor('trophy', 2.05, 0, 3.15);
+  k.clear(0.4, 3.6, 3.6);
 }
 
 function servers(k: Kit) {

@@ -1,21 +1,8 @@
 import { islands } from '../content/site';
 import { useApp } from '../lib/store';
+import { BrandIcon, ExternalLink, IconChevron, IconLinkedIn } from './icons';
+import { Slideshow } from './Slideshow';
 import { returnFocusFromCard } from './useEscapeToOverview';
-
-function Arrow({ dir }: { dir: 'left' | 'right' }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-      <path
-        d={dir === 'left' ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 /** HTML info card for the focused island. Real DOM text, keyboard operable. */
 export function InfoCard() {
@@ -55,6 +42,8 @@ export function InfoCard() {
         {where && <p className="card__org">{where}</p>}
         <p className="card__summary">{island.summary}</p>
 
+        <Slideshow key={island.id} slides={island.gallery ?? []} label={island.mapLabel} />
+
         {island.blocks.map((b, i) => (
           <div className="card__block" key={i}>
             {b.heading && (
@@ -80,12 +69,19 @@ export function InfoCard() {
           </div>
         ))}
 
-        {island.links && island.links.length > 0 && (
+        {Boolean(island.links?.length || island.linkedinPost) && (
           <p className="card__links">
-            {island.links.map((l) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noopener">
+            {island.linkedinPost && (
+              <ExternalLink className="chip" href={island.linkedinPost}>
+                <IconLinkedIn size={14} />
+                LinkedIn post
+              </ExternalLink>
+            )}
+            {island.links?.map((l) => (
+              <ExternalLink key={l.href} className="chip" href={l.href}>
+                <BrandIcon href={l.href} size={14} />
                 {l.label}
-              </a>
+              </ExternalLink>
             ))}
           </p>
         )}
@@ -109,7 +105,7 @@ export function InfoCard() {
             title={prev.mapLabel}
             onClick={() => focus(prev.id)}
           >
-            <Arrow dir="left" />
+            <IconChevron dir="left" />
           </button>
           <button
             type="button"
@@ -118,7 +114,7 @@ export function InfoCard() {
             title={next.mapLabel}
             onClick={() => focus(next.id)}
           >
-            <Arrow dir="right" />
+            <IconChevron dir="right" />
           </button>
         </div>
       </section>

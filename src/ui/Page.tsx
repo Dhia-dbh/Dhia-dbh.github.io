@@ -1,5 +1,6 @@
 import { profile, selectedWork } from '../content/site';
 import { scrollToTop } from '../lib/timeline';
+import { ExternalLink, IconDownload, IconGitHub, IconLinkedIn, IconMail } from './icons';
 
 /** Act 4: a plain HTML page. No WebGL here, the canvas pauses once it is out of view. */
 export function Page() {
@@ -15,21 +16,25 @@ export function Page() {
           <div>
             <h2>Get in touch</h2>
             <a className="contact__email" href={`mailto:${profile.email}`}>
+              <IconMail size={20} />
               {profile.email}
             </a>
             <ul className="contact__list">
               <li>
-                <a href={profile.links.linkedin} target="_blank" rel="noopener">
+                <ExternalLink href={profile.links.linkedin}>
+                  <IconLinkedIn size={16} />
                   LinkedIn
-                </a>
+                </ExternalLink>
               </li>
               <li>
-                <a href={profile.links.github} target="_blank" rel="noopener">
+                <ExternalLink href={profile.links.github}>
+                  <IconGitHub size={16} />
                   GitHub
-                </a>
+                </ExternalLink>
               </li>
             </ul>
             <a className="btn btn--primary" href={profile.links.cv} download>
+              <IconDownload size={16} />
               Download CV (PDF)
             </a>
           </div>

@@ -1,18 +1,20 @@
 import { profile } from '../content/site';
+import { ExternalLink, IconDownload, IconGitHub, IconLinkedIn } from './icons';
 
 /** Recruiter shortcut, fixed top-right and reachable from the first screen. */
 export function Shortcut() {
   return (
     <nav className="shortcut" aria-label="CV and profiles">
-      <a href={profile.links.cv} download>
+      <a className="shortcut__cv" href={profile.links.cv} download title="Download my CV (PDF)">
+        <IconDownload size={15} />
         CV
       </a>
-      <a href={profile.links.linkedin} target="_blank" rel="noopener">
-        LinkedIn
-      </a>
-      <a href={profile.links.github} target="_blank" rel="noopener">
-        GitHub
-      </a>
+      <ExternalLink href={profile.links.linkedin} label="LinkedIn" title="LinkedIn">
+        <IconLinkedIn size={17} />
+      </ExternalLink>
+      <ExternalLink href={profile.links.github} label="GitHub" title="GitHub">
+        <IconGitHub size={17} />
+      </ExternalLink>
     </nav>
   );
 }

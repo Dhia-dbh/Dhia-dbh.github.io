@@ -79,8 +79,9 @@ Everything you can read on the site lives in **`src/content/site.ts`**:
 - `profile`: name, role, tagline and status (act 3 corners), summary (act 4), email and
   links (GitHub, LinkedIn, CV).
 - `islands`: per island the navbar label, hover label, title, period, summary, blocks of
-  bullets or tags, optional links, the landmark kind, the generation seed, map position,
-  radius and the focused camera view (`azimuth`, `elevation`, `distance`).
+  bullets or tags, optional links, the slideshow (`gallery`), a `linkedinPost`, the flag
+  and signboard image, the landmark kind, the generation seed, map position, radius and
+  the focused camera view (`azimuth`, `elevation`, `distance`).
 - `selectedWork`: the list on the contact page.
 - `loaderPhrases` and `seo` (title, description, Open Graph image).
 
@@ -89,6 +90,23 @@ nothing else to update. Changing a `seed` regenerates that island's shape.
 
 The CV download is `public/cv.pdf`. Rebuild it from the LaTeX source with
 `npm run cv` (it strips the phone number).
+
+## Add photos and a LinkedIn post to an island
+
+1. Put the images in `public/islands/<island id>/` (for example `public/islands/eeg/`).
+   Landscape images around 1600 x 1000, compressed to under 300 KB each, work best.
+2. In `src/content/site.ts`, fill that island's `gallery`:
+
+   ```ts
+   gallery: [
+     { src: 'islands/eeg/leaderboard.jpg', alt: 'Final leaderboard', caption: 'Top 4% in 2026' },
+     { src: 'islands/eeg/setup.jpg', alt: 'My laptop training setup' },
+   ],
+   linkedinPost: 'https://www.linkedin.com/posts/...',
+   ```
+
+3. The slideshow and the "LinkedIn post" button appear on the card. Empty slots stay
+   hidden on the live site (`npm run dev` shows where they go).
 
 ## Change colors and motion
 
@@ -111,6 +129,7 @@ UI colors are CSS custom properties at the top of **`src/styles/global.css`** (`
 npm run placeholders   # portraits and cloud sprite (Python 3 with numpy and Pillow)
 npm run og-image       # public/og-image.jpg from the live overview (preview server running)
 npm run cv             # public/cv.pdf from the LaTeX CV (latexmk)
+python3 scripts/gen-sign.py <tu-chemnitz-logo.png> <mst-logo.png>   # research island sign
 ```
 
 ## Project layout
