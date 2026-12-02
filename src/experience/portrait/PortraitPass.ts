@@ -51,6 +51,8 @@ export class PortraitPass {
   private pointer = { x: 0.5, y: 0.5, px: 0.5, py: 0.5, seen: false, moved: false };
   /** The WebGL canvas: the trail only takes ink while the pointer is over it. */
   private canvas: HTMLElement | null = null;
+  /** Canvas top at the last pointer sample: when it moves, the next stroke starts fresh. */
+  private canvasTop = 0;
   /** Frames that stamped ink, exposed to the ?debug checks. */
   strokes = 0;
   private needsClear = true;
@@ -152,22 +154,26 @@ export class PortraitPass {
   attach(canvas: HTMLElement) {
     this.canvas = canvas;
     window.addEventListener('pointermove', this.onPointer, { passive: true });
-    window.addEventListener('scroll', this.onScroll, { passive: true });
   }
 
   private detach() {
     window.removeEventListener('pointermove', this.onPointer);
-    window.removeEventListener('scroll', this.onScroll);
     this.canvas = null;
   }
 
   /**
    * Positions are taken relative to the canvas box, which scrolls away at the end of the
-   * page. Outside that box the pointer leaves no ink, and the next stroke starts fresh.
+   * page. Outside that box the pointer leaves no ink, and the next stroke starts fresh. So
+   * does a stroke after the canvas moved, so no line jumps across it. Scrolling while the
+   * stage is pinned (the portrait hold) leaves the canvas still and the stroke going.
    */
   private onPointer = (e: PointerEvent) => {
     const r = this.canvas?.getBoundingClientRect();
     if (!r) return;
+    if (r.top !== this.canvasTop) {
+      this.canvasTop = r.top;
+      this.pointer.seen = false;
+    }
     const inside =
       e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
     if (!inside) {
@@ -184,12 +190,6 @@ export class PortraitPass {
     this.pointer.x = x;
     this.pointer.y = y;
     this.pointer.moved = true;
-  };
-
-  /** Scrolling moves the canvas under a still pointer: no stroke, start fresh next move. */
-  private onScroll = () => {
-    this.pointer.seen = false;
-    this.pointer.moved = false;
   };
 
   setSize(width: number, height: number, dpr: number) {
@@ -279,7 +279,8 @@ export class PortraitPass {
       : 0;
     u.uFrom.value.set(p.px, p.py);
     u.uTo.value.set(p.x, p.y);
-    u.uStrength.value = strength * Math.min(1, opacity * 1.5);
+    // full strength once the portrait is 40% in, so the trail answers early
+    u.uStrength.value = strength * Math.min(1, opacity * 2.5);
     if (strength > 0) this.strokes++;
     u.uDecay.value = Math.exp(-Math.min(dt, 0.05) / T.decay);
     u.uTime.value = this.time;

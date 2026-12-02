@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { useApp } from '../lib/store';
-import { scrollToImmediate, tl } from '../lib/timeline';
+import { scrollToImmediate, scrollYFor, tl } from '../lib/timeline';
 import { getWorld } from './world/world';
 
 declare global {
@@ -12,6 +12,8 @@ declare global {
       tl: typeof tl;
       camera: () => number[];
       scrollTo: (y: number) => void;
+      /** Scrolls to where the timeline reaches progress `q` (0 to 1). */
+      scrollToProgress: (q: number) => void;
       /** Screen position (CSS px) of an island's landmark, for automated tests. */
       project: (id: string) => { x: number; y: number } | null;
     };
@@ -28,6 +30,7 @@ export function DebugHooks() {
       tl,
       camera: () => camera.position.toArray(),
       scrollTo: scrollToImmediate,
+      scrollToProgress: (q) => scrollToImmediate(scrollYFor(q)),
       project: (id) => {
         const b = getWorld().islands.find((i) => i.content.id === id);
         if (!b) return null;

@@ -93,8 +93,10 @@ The CV download is `public/cv.pdf`. Rebuild it from the LaTeX source with
 
 ## Add photos and a LinkedIn post to an island
 
-1. Put the images in `public/islands/<island id>/` (for example `public/islands/eeg/`).
-   Landscape images around 1600 x 1000, compressed to under 300 KB each, work best.
+1. Prepare the images with `python3 scripts/gen-gallery.py public/islands/<island id> <photos>`
+   (for example `public/islands/eeg`). It frames each one to the slideshow's 16:10 shape
+   (tall photos are shown whole over a blurred copy), resizes it, and removes all metadata,
+   including the GPS location phones store in photos. The file name becomes `<name>.jpg`.
 2. In `src/content/site.ts`, fill that island's `gallery`:
 
    ```ts
@@ -105,8 +107,8 @@ The CV download is `public/cv.pdf`. Rebuild it from the LaTeX source with
    linkedinPost: 'https://www.linkedin.com/posts/...',
    ```
 
-3. The slideshow and the "LinkedIn post" button appear on the card. Empty slots stay
-   hidden on the live site (`npm run dev` shows where they go).
+3. The slideshow and the "LinkedIn post" button appear on the card. Both fields are
+   optional: leave them out (as Skills and Interests do) and the card simply has none.
 
 ## Change colors and motion
 

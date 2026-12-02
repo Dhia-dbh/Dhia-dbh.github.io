@@ -49,10 +49,7 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   const tl = () => page.evaluate(() => ({ ...window.__app.tl }));
   const maxScroll = () =>
     page.evaluate(() => document.querySelector('.track').offsetHeight - window.innerHeight);
-  const scrollToProgress = async (p) => {
-    const m = await maxScroll();
-    await page.evaluate((y) => window.__app.scrollTo(y), Math.round(p * m));
-  };
+  const scrollToProgress = (p) => page.evaluate((q) => window.__app.scrollToProgress(q), p);
   const near = (a, b, eps = 0.6) => a.every((v, i) => Math.abs(v - b[i]) < eps);
 
   const t0 = Date.now();
@@ -236,6 +233,19 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   await wait(page, 2800);
   const tEnd = await tl();
   check('portrait composed at the end of the track', tEnd.portrait > 0.99);
+  // the hold: scrolling on keeps the finished portrait pinned in place
+  const camEnd = await camera();
+  await page.evaluate((y) => window.__app.scrollTo(y - 4), await maxScroll());
+  await wait(page, 1200);
+  const held = await page.evaluate(
+    () => document.querySelector('canvas').getBoundingClientRect().top,
+  );
+  check(
+    'the portrait stays pinned through the hold',
+    held === 0 && (await tl()).portrait > 0.99 && near(await camera(), camEnd, 0.05),
+  );
+  await scrollToProgress(1);
+  await wait(page, 1200);
   for (let i = 0; i <= 40; i++) {
     const t = i / 40;
     await page.mouse.move(560 + t * 360, 360 + Math.sin(t * Math.PI * 2) * 140);
@@ -245,6 +255,19 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   await wait(page, 2600);
   await page.screenshot({ path: `${out}/12-portrait-faded.png` });
   metrics.fpsPortrait = await page.evaluate(() => window.__perf);
+  // scrolling through the hold while moving the mouse keeps drawing (touchpad users)
+  const strokes = () => page.evaluate(() => window.__perf.strokes);
+  const sBefore = await strokes();
+  for (let i = 0; i < 40; i++) {
+    await page.mouse.wheel(0, 6);
+    await page.mouse.move(520 + i * 9, 380 + Math.sin(i / 6) * 120);
+    await wait(page, 16);
+  }
+  await wait(page, 700);
+  check(
+    'the trail keeps drawing while scrolling through the hold',
+    (await strokes()) - sBefore > 30,
+  );
 
   // reverse
   await scrollToProgress(0.3);

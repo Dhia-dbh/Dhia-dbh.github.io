@@ -118,17 +118,22 @@ export const windowGlow = '#ffc56b';
 
 /**
  * Scroll timeline. Progress runs from 0 (top of page) to 1 (portrait fully composed).
- * All values are fractions of the scroll track.
+ * All values are fractions of the scroll before the portrait hold.
  */
 export const timeline = {
-  /** Height of the scroll track in viewport heights (acts 1 to 3). */
+  /** Height of the scroll track in viewport heights (acts 1 to 3), without the hold. */
   trackLength: 6,
+  /**
+   * Extra scroll after the portrait is composed, in viewport heights. The stage stays pinned
+   * while the visitor keeps scrolling, so they stop on the portrait and try the liquid trail.
+   */
+  portraitHold: 1.5,
   holdEnd: 0.1,
   nightStart: 0.1,
   nightEnd: 0.5,
-  /** Portrait (act 3) fades in over this range. */
-  portraitStart: 0.82,
-  portraitEnd: 0.95,
+  /** Portrait (act 3) fades in over this range, starting as the camera leaves the clouds. */
+  portraitStart: 0.72,
+  portraitEnd: 0.88,
   /** Map title and hints fade out over this range. */
   chromeFadeStart: 0.1,
   chromeFadeEnd: 0.3,

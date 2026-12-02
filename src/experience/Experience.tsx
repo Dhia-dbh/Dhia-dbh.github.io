@@ -55,7 +55,11 @@ export default function Experience() {
       <Shortcut />
       <Navbar />
       <main>
-        <div ref={track} className="track" style={{ height: `${timeline.trackLength * 100}vh` }}>
+        <div
+          ref={track}
+          className="track"
+          style={{ height: `${(timeline.trackLength + timeline.portraitHold) * 100}vh` }}
+        >
           <section className="stage" aria-label="Interactive island map">
             <div className="stage__canvas" data-hover={hovering} data-paused={paused}>
               <Canvas

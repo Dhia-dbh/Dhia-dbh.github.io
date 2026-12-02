@@ -104,7 +104,7 @@ export function IconLinkedIn({ size = 16, className }: IconProps) {
 /** Brand icon for a URL, if it has one. */
 export function BrandIcon({ href, size = 16 }: { href: string; size?: number }) {
   if (href.includes('github.com')) return <IconGitHub size={size} />;
-  if (href.includes('linkedin.com')) return <IconLinkedIn size={size} />;
+  if (/linkedin\.com|lnkd\.in/.test(href)) return <IconLinkedIn size={size} />;
   return null;
 }
 

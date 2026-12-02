@@ -8,7 +8,7 @@
     {
       "name": "loader stayed at least 1.5 s",
       "ok": true,
-      "detail": "2651 ms"
+      "detail": "2824 ms"
     },
     {
       "name": "shortcut: CV download, LinkedIn and GitHub icons with external arrows",
@@ -111,6 +111,16 @@
       "detail": ""
     },
     {
+      "name": "the portrait stays pinned through the hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the trail keeps drawing while scrolling through the hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "scrolling up hides the portrait and shows the navbar again",
       "ok": true,
       "detail": ""
@@ -162,48 +172,61 @@
     }
   ],
   "metrics": {
-    "loaderMs": 2651,
-    "firstLoadTransferKB": 719,
+    "loaderMs": 2824,
+    "firstLoadTransferKB": 5949,
     "fpsOverview": {
-      "fps": 59.99999999999997,
+      "fps": 60.030983736311455,
       "calls": 35,
       "triangles": 52212,
-      "frames": 326,
+      "frames": 319,
       "strokes": 0
     },
     "fpsClouds": {
-      "fps": 60.007742935264545,
+      "fps": 59.996129283365974,
       "calls": 7,
       "triangles": 30824,
-      "frames": 2854,
+      "frames": 2875,
       "strokes": 0
     },
     "fpsPortrait": {
-      "fps": 60.007742935264545,
+      "fps": 59.90338164251206,
       "calls": 10,
       "triangles": 30830,
-      "frames": 3249,
-      "strokes": 41
+      "frames": 3423,
+      "strokes": 42
     },
     "desktopRequests": [
       "/?debug",
-      "/assets/index-GyGteBOG.js",
-      "/assets/index-UPG4Uyfl.css",
+      "/assets/index-DhzzC_a1.js",
+      "/assets/index-CqTiqxk0.css",
       "/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
-      "/assets/Experience-BK4BIG8T.js",
+      "/assets/Experience-QJuy1Q49.js",
       "/assets/big-shoulders-display-latin-900-normal-CW8trzgu.woff2",
       "/assets/instrument-sans-latin-wght-italic-BlcgWI5J.woff2",
       "/assets/big-shoulders-display-latin-800-normal-DDUD9Xuh.woff2",
       "/textures/sign-tuc-mst.png",
       "/textures/cloud.png",
       "/portrait/portrait-a.png",
-      "/portrait/portrait-b.png"
+      "/portrait/portrait-b.png",
+      "/islands/education/graduation.jpg",
+      "/islands/education/graduation-friends.jpg",
+      "/islands/eeg/competition.jpg",
+      "/islands/eeg/leaderboard.jpg",
+      "/islands/research/campus.jpg",
+      "/islands/research/lab.jpg",
+      "/islands/research/city.jpg",
+      "/islands/projects/ai-night-prize.jpg",
+      "/islands/projects/ai-night-pitch.jpg",
+      "/islands/projects/ai-wave-prize.jpg",
+      "/islands/projects/ai-wave-group.jpg",
+      "/islands/projects/ieeextreme-prize.jpg",
+      "/islands/projects/ieeextreme-team.jpg"
     ],
-    "mobileTransferKB": 211,
+    "mobileTransferKB": 4903,
     "mobileRequests": [
       "/",
-      "/assets/index-GyGteBOG.js",
-      "/assets/index-UPG4Uyfl.css",
+      "/assets/index-DhzzC_a1.js",
+      "/assets/index-CqTiqxk0.css",
       "/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
       "/portrait/portrait-a.png",
       "/assets/big-shoulders-display-latin-900-normal-CW8trzgu.woff2"

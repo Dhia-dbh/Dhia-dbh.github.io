@@ -387,6 +387,35 @@ button {
   }
 }
 
+.card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.card__post {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 9px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 197 107 / 0.35);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text);
+  transition:
+    background 160ms,
+    border-color 160ms;
+}
+
+.card__post:hover {
+  background: var(--lamp-soft);
+  border-color: rgb(255 197 107 / 0.6);
+}
+
 .card__period {
   margin: 0;
   font-size: 0.8125rem;
@@ -476,29 +505,42 @@ button {
 }
 
 .card__links {
+  margin: 18px 0 0;
+}
+
+/* secondary links: small and quiet, the LinkedIn post at the top is the main one */
+.card__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 18px 0 0;
+  gap: 6px;
+  margin: 0;
+}
+
+.card__note {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-dim);
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 11px 6px 10px;
+  gap: 5px;
+  padding: 3px 9px 3px 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 500;
   text-decoration: none;
-  color: var(--text);
+  color: var(--text-dim);
   transition:
     background 160ms,
     border-color 160ms;
 }
 
 .chip:hover {
+  color: var(--text);
   background: var(--lamp-soft);
   border-color: rgb(255 197 107 / 0.4);
 }
@@ -588,15 +630,6 @@ button {
 
 .slides__dots button[aria-current='true']::before {
   background: var(--lamp);
-}
-
-.slides--empty {
-  padding: 14px 16px;
-  border: 1px dashed var(--line);
-  border-radius: 12px;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--text-dim);
 }
 
 .card__actions {

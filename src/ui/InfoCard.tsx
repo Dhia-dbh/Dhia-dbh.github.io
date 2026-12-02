@@ -35,7 +35,15 @@ export function InfoCard() {
         aria-labelledby="island-card-title"
         data-lenis-prevent
       >
-        <p className="card__period">{island.period}</p>
+        <div className="card__top">
+          <p className="card__period">{island.period}</p>
+          {island.linkedinPost && (
+            <ExternalLink className="card__post" href={island.linkedinPost} label="LinkedIn post">
+              <IconLinkedIn size={14} />
+              Post
+            </ExternalLink>
+          )}
+        </div>
         <h2 id="island-card-title" className="card__title">
           {island.title}
         </h2>
@@ -69,21 +77,25 @@ export function InfoCard() {
           </div>
         ))}
 
-        {Boolean(island.links?.length || island.linkedinPost) && (
-          <p className="card__links">
-            {island.linkedinPost && (
-              <ExternalLink className="chip" href={island.linkedinPost}>
-                <IconLinkedIn size={14} />
-                LinkedIn post
-              </ExternalLink>
+        {Boolean(island.links?.length) && (
+          <div className="card__links">
+            <p className="card__chips">
+              {island.links?.map((l) => (
+                <ExternalLink key={l.href} className="chip" href={l.href}>
+                  <BrandIcon href={l.href} size={12} />
+                  {l.label}
+                </ExternalLink>
+              ))}
+            </p>
+            {island.links?.map(
+              (l) =>
+                l.note && (
+                  <p key={l.href} className="card__note">
+                    {l.note}
+                  </p>
+                ),
             )}
-            {island.links?.map((l) => (
-              <ExternalLink key={l.href} className="chip" href={l.href}>
-                <BrandIcon href={l.href} size={14} />
-                {l.label}
-              </ExternalLink>
-            ))}
-          </p>
+          </div>
         )}
 
         <div className="card__actions">

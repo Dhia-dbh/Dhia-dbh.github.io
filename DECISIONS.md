@@ -20,6 +20,17 @@ Choices made while building the prototype, with the reason for each. Anything ma
   approval:** the NeurIPS Brain and Body Workshop affiliation, the Meta FAIR sponsored track,
   "ahead of several university lab teams", the 4 GB laptop GPU with Kaggle's free GPUs, 15+
   hackathons, IEEEXtreme 2022, EducationAi and BtalaLos. No letter text is copied.
+- **Hackathon details from your LinkedIn posts:** AI NIGHT (1st in all three challenges,
+  three internship offers), AI Wave and A2SV (regional win, continental semi-finals). That
+  makes 5 first prizes. Each card shows one LinkedIn post, top right (for Hackathons, the
+  AI NIGHT ceremony). Other links sit at the bottom as small chips. The EEG card links to
+  the official Codabench results, with a note to open the Sealed phase, not the warm-up. Why you stopped at the A2SV
+  semi-finals is in the CV notes (`Hackathons_and_Competitions.md`), not on the site.
+- **English certificate:** `public/certificates/onset-english-c1.pdf` is a redacted copy of
+  your onSET certificate. The date of birth and the QR code are blanked out (the QR code
+  links to the onSET check page with your birth date in the URL), and the page is flattened
+  to an image so nothing remains underneath. Name, exam date, score, level and the
+  verification code stay. The verification URL itself is not published for the same reason.
 - **About me** follows your own words: a software engineer who enjoys building software,
   automating workflows and training AI models on EEG, interested in EEG research in medicine.
 - **Status line:** "Open to software and AI engineering roles, and to EEG research in
@@ -27,9 +38,12 @@ Choices made while building the prototype, with the reason for each. Anything ma
   stated interest in medical EEG research.
 - **Supervisors and referees are not named.** They are third parties. The site names the
   institutions only.
-- **Slideshow and LinkedIn post slots** exist on every island (`gallery` and `linkedinPost`
-  in `site.ts`). They stay hidden on the live site until filled, and show a dashed
-  placeholder in `npm run dev` so you can see where they go.
+- **Slideshows** use your photos from five islands (Skills and Interests have none, and the
+  fields are optional). `scripts/gen-gallery.py` frames them to 16:10 and strips all
+  metadata: five of the phone photos carried GPS coordinates. Tall photos are shown whole
+  over a blurred copy rather than cropped. The EEG leaderboard row was split into two lines
+  so it stays readable at card size, with nothing removed. LinkedIn post links are optional
+  and empty for now.
 - **House style:** the CV repo's `CLAUDE.md` bans semicolons and long dashes in visible
   text. The site follows the same rule.
 

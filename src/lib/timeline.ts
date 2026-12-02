@@ -23,6 +23,8 @@ export const tl = {
 const SCROLL_MODE_EPSILON = 0.002;
 /** Reduced motion: the timeline jumps between two states instead of animating. */
 const REDUCED_CUT_AT = 0.45;
+/** Share of the track scroll that plays the timeline. The rest is the portrait hold. */
+const ACTIVE = (T.trackLength - 1) / (T.trackLength - 1 + T.portraitHold);
 
 let lenis: Lenis | null = null;
 
@@ -40,6 +42,12 @@ export function scrollToTop(onDone?: () => void) {
 export function scrollToImmediate(y: number) {
   if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
   else window.scrollTo(0, y);
+}
+
+/** Scroll position where the timeline reaches progress `q` (used by automated checks). */
+export function scrollYFor(q: number) {
+  const track = document.querySelector<HTMLElement>('.track');
+  return track ? Math.round(q * ACTIVE * (track.offsetHeight - window.innerHeight)) : 0;
 }
 
 export function scrollToElement(el: HTMLElement) {
@@ -91,7 +99,8 @@ export function useScrollTimeline(trackRef: RefObject<HTMLElement | null>) {
 
     let lastQ = -1;
     const apply = (p: number) => {
-      const q = reduced ? (p < REDUCED_CUT_AT ? 0 : 1) : p;
+      const a = Math.min(1, p / ACTIVE);
+      const q = reduced ? (a < REDUCED_CUT_AT ? 0 : 1) : a;
       if (reduced && lastQ !== -1 && q !== lastQ) store().flashCut();
       lastQ = q;
       tl.progress = q;

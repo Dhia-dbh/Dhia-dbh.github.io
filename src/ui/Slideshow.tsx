@@ -7,8 +7,7 @@ const AUTOPLAY_MS = 4500;
 
 /**
  * Small image carousel for an island card. Autoplays unless reduced motion is on or the
- * pointer or keyboard focus is inside it. Renders nothing when there are no slides (in
- * development it shows where the images will go).
+ * pointer or keyboard focus is inside it. Renders nothing when there are no slides.
  */
 export function Slideshow({ slides, label }: { slides: Slide[]; label: string }) {
   const reduced = useApp((s) => s.reducedMotion);
@@ -22,15 +21,7 @@ export function Slideshow({ slides, label }: { slides: Slide[]; label: string })
     return () => window.clearInterval(id);
   }, [count, reduced, paused]);
 
-  if (count === 0) {
-    if (!import.meta.env.DEV) return null;
-    return (
-      <div className="slides slides--empty" aria-hidden="true">
-        Slideshow: add images to <code>gallery</code> and a <code>linkedinPost</code> URL for this
-        island in <code>src/content/site.ts</code>. Hidden on the live site while empty.
-      </div>
-    );
-  }
+  if (count === 0) return null;
 
   const slide = slides[index % count];
   const go = (d: number) => setIndex((i) => (i + d + count) % count);

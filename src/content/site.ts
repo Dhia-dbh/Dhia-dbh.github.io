@@ -16,6 +16,8 @@ export type LandmarkKind =
 export interface Link {
   label: string;
   href: string;
+  /** Short hint shown under the links, for example which tab to open. */
+  note?: string;
 }
 
 export interface ContentBlock {
@@ -58,7 +60,7 @@ export interface Island {
   links?: Link[];
   /** Image slideshow at the top of the card. Hidden when empty. */
   gallery?: Slide[];
-  /** URL of a LinkedIn post about this part of the story. Hidden when empty. */
+  /** URL of a LinkedIn post about this part of the story, shown top right. Hidden when empty. */
   linkedinPost?: string;
   /** Flag on the landmark's flagpole. */
   flag?: 'tn' | 'de';
@@ -113,8 +115,19 @@ export const islands: Island[] = [
         ],
       },
     ],
-    gallery: [],
-    linkedinPost: '',
+    gallery: [
+      {
+        src: 'islands/education/graduation.jpg',
+        alt: 'Dhia smiling in his graduation gown and ISIMM stole',
+        caption: 'Graduation day, 2026',
+      },
+      {
+        src: 'islands/education/graduation-friends.jpg',
+        alt: 'Dhia in his graduation gown with six friends in the ISIMM courtyard',
+        caption: 'With friends from ISIMM',
+      },
+    ],
+    linkedinPost: 'https://lnkd.in/p/en4FpSr2',
     flag: 'tn',
     landmark: 'university',
     seed: 11,
@@ -143,8 +156,25 @@ export const islands: Island[] = [
         items: ['OCR and NLP pipeline that cut document-processing time by about 50%'],
       },
     ],
-    gallery: [],
-    linkedinPost: '',
+    links: [{ label: 'OZEOL internship post', href: 'https://lnkd.in/p/eYr_R9-V' }],
+    gallery: [
+      {
+        src: 'islands/industry/proxym-office.jpg',
+        alt: 'The Proxym Group office building',
+        caption: 'Proxym Group, Sousse',
+      },
+      {
+        src: 'islands/industry/proxym-desk.jpg',
+        alt: 'A laptop and monitor with code and a web app during the Proxym internship',
+        caption: 'My desk at Proxym',
+      },
+      {
+        src: 'islands/industry/ozeol-team.jpg',
+        alt: 'Dhia with the OZEOL team in front of a wall of flags',
+        caption: 'With the OZEOL team',
+      },
+    ],
+    linkedinPost: 'https://lnkd.in/p/eDmxR5sP',
     landmark: 'office',
     seed: 23,
     position: [-24, 30],
@@ -156,15 +186,16 @@ export const islands: Island[] = [
     navLabel: 'Hackathons',
     mapLabel: 'Hackathons',
     title: 'Hackathons and side projects',
-    org: '15+ hackathons, 3 first prizes',
+    org: '15+ hackathons, 5 first prizes',
     period: '2022 - 2025',
     summary: 'I like building fast, from 12-hour prototypes to tools I use every day.',
     blocks: [
       {
         items: [
-          '1st prize at AI NIGHT, AI Wave and Code of Duty, all in spring 2024',
-          'EducationAi, built from scratch in under 12 hours, won Code of Duty',
-          '1st at ISIMM in IEEEXtreme 2022',
+          'AI NIGHT: 1st in all three challenges in one night, and three internship offers',
+          '1st at AI Wave with a generative AI that runs social media accounts, and at Code of Duty with EducationAi',
+          'A2SV: won the regional round and reached the Africa-wide semi-finals',
+          'BtalaLos, my own job-search app that tailors CVs and tracks applications',
         ],
       },
     ],
@@ -173,8 +204,39 @@ export const islands: Island[] = [
       { label: 'BtalaLos', href: 'https://github.com/Dhia-dbh/BtalaLos' },
       { label: 'All projects', href: 'https://github.com/Dhia-dbh' },
     ],
-    gallery: [],
-    linkedinPost: '',
+    gallery: [
+      {
+        src: 'islands/projects/ai-night-prize.jpg',
+        alt: 'Dhia and his teammates on stage holding the AI NIGHT first prize check',
+        caption: 'One of our three first prizes at AI NIGHT',
+      },
+      {
+        src: 'islands/projects/ai-night-pitch.jpg',
+        alt: 'Dhia pitching on stage for the ClassQuiz challenge at AI NIGHT',
+        caption: 'Pitching for the ClassQuiz challenge at AI NIGHT',
+      },
+      {
+        src: 'islands/projects/ai-wave-prize.jpg',
+        alt: 'The P for Positivity team receiving the AI Wave prize check',
+        caption: 'First prize at AI Wave',
+      },
+      {
+        src: 'islands/projects/ai-wave-group.jpg',
+        alt: 'All AI Wave participants in a group photo',
+        caption: 'AI Wave, 2nd edition',
+      },
+      {
+        src: 'islands/projects/ieeextreme-prize.jpg',
+        alt: 'An IEEE envelope marked First Prize',
+        caption: 'IEEEXtreme 2022, first at ISIMM',
+      },
+      {
+        src: 'islands/projects/ieeextreme-team.jpg',
+        alt: 'Dhia and two teammates holding IEEEXtreme certificates',
+        caption: 'The IEEEXtreme 2022 team',
+      },
+    ],
+    linkedinPost: 'https://lnkd.in/p/e5xXAGYU',
     landmark: 'workshop',
     seed: 37,
     position: [12, 26],
@@ -199,8 +261,26 @@ export const islands: Island[] = [
         ],
       },
     ],
-    gallery: [],
-    linkedinPost: '',
+    links: [
+      {
+        label: 'Official results',
+        href: 'https://www.codabench.org/competitions/17982/#/results-tab',
+        note: 'On Codabench, open the Sealed phase: it is the final, official ranking. The warm-up phase does not count.',
+      },
+    ],
+    gallery: [
+      {
+        src: 'islands/eeg/competition.jpg',
+        alt: 'Codabench page of Neural Interfaces 2026, Track 2: BCI decoding',
+        caption: 'Neural Interfaces 2026, Track 2: BCI decoding',
+      },
+      {
+        src: 'islands/eeg/leaderboard.jpg',
+        alt: 'Leaderboard row: rank 43, user Dhiadbh, score 0.813',
+        caption: 'Final leaderboard: 43rd with 0.813',
+      },
+    ],
+    linkedinPost: 'https://lnkd.in/p/eT6j7Uer',
     landmark: 'antenna',
     seed: 41,
     position: [48, 8],
@@ -216,7 +296,7 @@ export const islands: Island[] = [
     location: 'Chemnitz, Germany',
     period: '02/2026 - 07/2026',
     summary:
-      "Six months in a German lab on a DAAD scholarship, teaching models to read a battery's charge from its impedance.",
+      "My end-of-studies internship: six months in a German lab on a DAAD scholarship, teaching models to read a battery's charge from its impedance.",
     blocks: [
       {
         items: [
@@ -226,8 +306,24 @@ export const islands: Island[] = [
         ],
       },
     ],
-    gallery: [],
-    linkedinPost: '',
+    gallery: [
+      {
+        src: 'islands/research/campus.jpg',
+        alt: 'A modern TU Chemnitz building under a blue sky',
+        caption: 'TU Chemnitz',
+      },
+      {
+        src: 'islands/research/lab.jpg',
+        alt: 'Dhia wearing blue laser safety goggles in the lab',
+        caption: 'Safety first in the lab',
+      },
+      {
+        src: 'islands/research/city.jpg',
+        alt: 'Chemnitz buildings and a tram seen through a window',
+        caption: 'A view over Chemnitz',
+      },
+    ],
+    linkedinPost: 'https://lnkd.in/p/eaRDHhHx',
     flag: 'de',
     sign: 'textures/sign-tuc-mst.png',
     landmark: 'observatory',
@@ -258,8 +354,13 @@ export const islands: Island[] = [
         tags: ['Arabic', 'English C1', 'French B2', 'German B1'],
       },
     ],
-    gallery: [],
-    linkedinPost: '',
+    links: [
+      {
+        label: 'English C1 certificate',
+        href: 'certificates/onset-english-c1.pdf',
+        note: 'English C1 or higher on the onSET test (April 2025, 85%). The certificate carries its verification code.',
+      },
+    ],
     landmark: 'servers',
     seed: 67,
     position: [-4, -16],
@@ -283,8 +384,7 @@ export const islands: Island[] = [
         ],
       },
     ],
-    gallery: [],
-    linkedinPost: '',
+    links: [{ label: 'GitHub', href: 'https://github.com/Dhia-dbh' }],
     landmark: 'books',
     seed: 79,
     position: [-38, -30],

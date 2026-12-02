@@ -11,7 +11,8 @@ export function MapChrome() {
         </span>
       </p>
       <p className="map-hint" data-fade="map">
-        Drag to look around. Click an island to open it. Scroll to let night fall.
+        Drag to look around. <br /> 
+        Scroll to let night fall.
       </p>
     </>
   );
