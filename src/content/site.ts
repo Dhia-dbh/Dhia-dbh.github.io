@@ -234,12 +234,12 @@ export const islands: Island[] = [
       {
         src: 'islands/projects/ieeextreme-prize.jpg',
         alt: 'An IEEE envelope marked First Prize',
-        caption: 'IEEEXtreme 2022, first at ISIMM',
+        caption: 'IEEEXtreme 2021, first at ISIMM',
       },
       {
         src: 'islands/projects/ieeextreme-team.jpg',
         alt: 'Dhia and two teammates holding IEEEXtreme certificates',
-        caption: 'The IEEEXtreme 2022 team',
+        caption: 'The IEEEXtreme 2021 team',
       },
     ],
     linkedinPost: 'https://lnkd.in/p/e5xXAGYU',

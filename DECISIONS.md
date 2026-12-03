@@ -19,7 +19,7 @@ Choices made while building the prototype, with the reason for each. Anything ma
 - **Facts from the motivation letter and the GitHub profile README, published with your
   approval:** the NeurIPS Brain and Body Workshop affiliation, the Meta FAIR sponsored track,
   "ahead of several university lab teams", the 4 GB laptop GPU with Kaggle's free GPUs, 15+
-  hackathons, IEEEXtreme 2022, EducationAi and BtalaLos. No letter text is copied.
+  hackathons, IEEEXtreme 2021, EducationAi and BtalaLos. No letter text is copied.
 - **Hackathon details from your LinkedIn posts:** AI NIGHT (1st in all three challenges,
   three internship offers), AI Wave and A2SV (regional win, continental semi-finals). That
   makes 5 first prizes. Each card shows one LinkedIn post, top right (for Hackathons, the
