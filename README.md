@@ -56,7 +56,40 @@ The build is a static folder (`dist/`).
   To build for a project site by hand: `BASE_PATH=/<repo>/ SITE_URL=https://<user>.github.io/<repo>/ npm run build`.
 
 Outside the Pages workflow, set `profile.siteUrl` in `src/content/site.ts` to the public URL
-so the Open Graph image link becomes absolute.
+so the Open Graph image, canonical and sitemap links point to the right site.
+
+## Search engines and crawlers
+
+The build writes everything crawlers need, generated from `src/content/site.ts`, so there is
+nothing to keep in sync by hand:
+
+- **`index.html`**: title, description, Open Graph and Twitter tags, a canonical URL, a
+  `robots` meta tag that allows full snippets and large image previews, schema.org
+  structured data (JSON-LD: `WebSite`, `ProfilePage` and `Person` with education, skills,
+  languages, awards and links), and a plain-HTML copy of every island with its links and
+  photo descriptions, readable without JavaScript or WebGL.
+- **`robots.txt`**: allows every crawler, AI crawlers included, and points to the sitemap.
+- **`sitemap.xml`**: the page with its images, the CV and the certificate PDF.
+- **`llms.txt`**: a Markdown copy of the site for AI assistants ([llmstxt.org](https://llmstxt.org)).
+
+The structured data's extra facts (school names, skills, awards) live in `seo.person` in
+`site.ts`. Keep them in line with the islands when the content changes.
+
+One-time steps only you can do, as they need your accounts:
+
+1. **Google Search Console** ([search.google.com/search-console](https://search.google.com/search-console)):
+   add a URL-prefix property for `https://dhia-dbh.github.io/`, choose the "HTML tag"
+   method, and copy the `content` value into `seo.googleSiteVerification` in `site.ts`.
+   Push, wait for the deploy, then click Verify. Under Sitemaps, submit `sitemap.xml`, and
+   use URL Inspection, "Request indexing" on the home page.
+2. **Bing Webmaster Tools** ([bing.com/webmasters](https://www.bing.com/webmasters)): import
+   the site from Search Console. Bing also feeds DuckDuckGo, Yahoo and ChatGPT search.
+3. **Links to the site** are what get it found and ranked: put the URL in the LinkedIn
+   "Website" field and Contact info, the GitHub profile (Website field and the profile
+   README of `Dhia-dbh/Dhia-dbh`), the CV header, and Kaggle or Codabench profiles.
+4. **Check the result** with Google's [Rich Results Test](https://search.google.com/test/rich-results)
+   and the [Schema Markup Validator](https://validator.schema.org/), and preview link cards
+   with LinkedIn's [Post Inspector](https://www.linkedin.com/post-inspector/).
 
 ## Swap in your real photos
 
@@ -85,9 +118,10 @@ Everything you can read on the site lives in **`src/content/site.ts`**:
   and signboard image, the landmark kind, the generation seed, map position, radius and
   the focused camera view (`azimuth`, `elevation`, `distance`).
 - `profile.contactEndpoint`: where the message form posts (FormSubmit, see the comment there).
-- `loaderPhrases` and `seo` (title, description, Open Graph image).
+- `loaderPhrases` and `seo` (title, description, Open Graph image, structured data facts).
 
-The same file feeds the crawlable copy that is prerendered into `index.html`, so there is
+The same file feeds the crawlable copy prerendered into `index.html` and the crawler files
+(see [Search engines and crawlers](#search-engines-and-crawlers)), so there is
 nothing else to update. Changing a `seed` regenerates that island's shape.
 
 The CV download is `public/cv.pdf`. Rebuild it from the LaTeX source with
@@ -141,7 +175,7 @@ python3 scripts/gen-sign.py <tu-chemnitz-logo.png> <mst-logo.png>   # research i
 ```
 src/
   content/site.ts         all text, links, island layout and camera views
-  content/seo.ts          static HTML copy injected into index.html at build time
+  content/seo.ts          crawlable HTML, structured data, robots.txt, sitemap, llms.txt
   config/theme.ts         palettes, timeline, camera path, clouds, water, trail
   lib/                    device check, state store, scroll timeline, seeded noise
   ui/                     loader, mobile page, navbar, info card, overlays, contact page

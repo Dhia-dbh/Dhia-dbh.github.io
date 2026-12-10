@@ -155,6 +155,13 @@ Choices made while building the prototype, with the reason for each. Anything ma
 - **All island content is prerendered into `index.html`** by a small Vite plugin that reads
   `site.ts`. Crawlers and screen readers get it without JavaScript or WebGL, on mobile too.
   Its duplicate links are `tabindex="-1"` because the visible UI has the same links.
+- **Crawlers get structured data, not just text.** The same plugin adds a canonical URL
+  (`?3d`, `?lite` and `?debug` would otherwise look like separate pages), schema.org JSON-LD
+  for the person behind the site, and writes `robots.txt`, `sitemap.xml` and `llms.txt`
+  at build time so their absolute URLs follow `SITE_URL`. Every crawler is allowed, AI
+  crawlers included: the site exists to be found. Photos are listed as links in the HTML
+  copy and as image entries in the sitemap rather than as `<img>`, so the 3D page does not
+  download all 17 on load.
 - **Reduced motion:** camera moves become 150 ms fade cuts, idle animation (water, trees,
   boats, birds, twinkle) freezes, the trail is off (portrait A only), Lenis is off and the
   scroll timeline snaps between two states (day map, night portrait) at 45% with a fade.
