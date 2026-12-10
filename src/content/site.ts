@@ -408,8 +408,75 @@ export const loaderPhrases = [
 ];
 
 export const seo = {
-  title: 'Dhia Ben Hamouda, software engineer',
+  title: 'Dhia Ben Hamouda, software and AI engineer',
   description:
-    'Dhia Ben Hamouda, software engineer who builds software, automates workflows and trains AI models on EEG.',
+    'Dhia Ben Hamouda, software and AI engineer. Top 4% in the NeurIPS EEG Foundation Challenge, open to AI engineering roles and a PhD in EEG research.',
   ogImage: 'og-image.jpg',
+  ogImageAlt: 'A map of seven low-poly islands, one per chapter of Dhia Ben Hamouda’s story',
+  /** Photo of the person in the structured data (path in public/). */
+  photo: 'portrait/portrait-a.webp',
+  /**
+   * Google Search Console verification token (the content of its HTML-tag method). Leave
+   * empty to skip the tag. See "Search engines and crawlers" in the README.
+   */
+  googleSiteVerification: '',
+  /**
+   * Facts for the schema.org Person that search engines read as structured data. Not shown
+   * on the page, so keep them in line with the islands above.
+   */
+  person: {
+    givenName: 'Dhia',
+    familyName: 'Ben Hamouda',
+    jobTitle: 'Software and AI Engineer',
+    alumniOf: [
+      {
+        name: 'Higher Institute of Computer Science and Mathematics of Monastir (ISIMM)',
+        alternateName: 'ISIMM',
+        parent: 'University of Monastir',
+      },
+      {
+        name: 'Chemnitz University of Technology',
+        alternateName: 'TU Chemnitz',
+        url: 'https://www.tu-chemnitz.de/',
+      },
+    ],
+    knowsAbout: [
+      'Software engineering',
+      'Machine learning',
+      'Deep learning',
+      'Electroencephalography (EEG)',
+      'Brain-computer interfaces',
+      'Large language models',
+      'Natural language processing',
+      'AI agents',
+      'Workflow automation',
+      'Battery state-of-charge estimation',
+      'Electrochemical impedance spectroscopy',
+      'Explainable AI',
+      'PyTorch',
+      'scikit-learn',
+      'MNE-Python',
+      'Hugging Face',
+      'LangChain',
+      'MLflow',
+      'Python',
+      'TypeScript',
+      'SQL',
+      'FastAPI',
+      'React',
+      'Docker',
+      'AWS',
+    ],
+    languages: ['Arabic', 'English', 'French', 'German'],
+    awards: [
+      'EEG Foundation Challenge 2026 (NeurIPS Brain and Body Workshop): 43rd of 1,199 participants',
+      'DAAD KOSPIE scholarship, 2026',
+      'Highest honors (Mention Excellent), engineering degree, ISIMM',
+      '1st of 57 in class, ISIMM, 2024',
+      'AI NIGHT: 1st prize in all three challenges',
+      '1st prize, AI Wave hackathon',
+      '1st prize, Code of Duty hackathon',
+      'A2SV hackathon: regional winner and Africa-wide semi-finalist',
+    ],
+  },
 };
