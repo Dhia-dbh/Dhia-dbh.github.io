@@ -419,7 +419,7 @@ export const seo = {
    * Google Search Console verification token (the content of its HTML-tag method). Leave
    * empty to skip the tag. See "Search engines and crawlers" in the README.
    */
-  googleSiteVerification: '',
+  googleSiteVerification: '5nG_l0Kf6YKHG2RTfzyS8Li3Su0h7FnleAMVbebdno8',
   /**
    * Facts for the schema.org Person that search engines read as structured data. Not shown
    * on the page, so keep them in line with the islands above.
