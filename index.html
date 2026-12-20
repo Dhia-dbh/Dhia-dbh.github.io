@@ -40,7 +40,39 @@
         color: #e9eef5;
         margin: 0;
       }
+      /* The crawlable copy stays hidden even before the stylesheet arrives. */
+      #seo-content {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
     </style>
+    <script>
+      // A copy of this page cached from before a deploy points at asset files that no longer
+      // exist. When one fails to load, reload once to get the current page.
+      addEventListener(
+        'error',
+        function (e) {
+          var t = e.target;
+          var url = (t && (t.src || t.href)) || '';
+          if (url.indexOf('/assets/') < 0) return;
+          try {
+            if (sessionStorage.getItem('asset-reload')) return;
+            sessionStorage.setItem('asset-reload', '1');
+          } catch (_) {
+            return;
+          }
+          location.reload();
+        },
+        true,
+      );
+    </script>
   </head>
   <body>
     <!--SEO_CONTENT-->
