@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { islands } from '../content/site';
 import { useApp } from '../lib/store';
 import { goToIsland } from '../lib/phone';
@@ -11,7 +11,8 @@ export function PhoneNav() {
   const contactOpen = useApp((s) => s.contactOpen);
   const mode = useApp((s) => s.mode);
   const focusedId = useApp((s) => s.focusedId);
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: true });
   const active = contactOpen ? 'contact' : mode === 'focused' ? focusedId : 'map';
 
   useEffect(() => {
@@ -23,6 +24,20 @@ export function PhoneNav() {
       behavior: 'smooth',
     });
   }, [active]);
+
+  // Fade the items at an edge only while more items are hidden past it
+  const onScroll = () => {
+    const t = ref.current;
+    if (!t) return;
+    const start = t.scrollLeft > 2;
+    const end = t.scrollLeft + t.clientWidth < t.scrollWidth - 2;
+    if (start !== edges.start || end !== edges.end) setEdges({ start, end });
+  };
+  useEffect(() => {
+    onScroll();
+    window.addEventListener('resize', onScroll);
+    return () => window.removeEventListener('resize', onScroll);
+  });
 
   const item = (id: string, label: string, onClick: () => void) => (
     <button
@@ -37,7 +52,14 @@ export function PhoneNav() {
   );
 
   return (
-    <nav ref={ref} className="navbar navbar--phone" aria-label="Islands">
+    <nav className="navbar navbar--phone" aria-label="Islands">
+      <div
+        ref={ref}
+        className="navbar__track"
+        data-fade-start={edges.start}
+        data-fade-end={edges.end}
+        onScroll={onScroll}
+      >
       {item('map', 'Map', () => {
         useApp.getState().setContactOpen(false);
         useApp.getState().toOverview();
@@ -47,6 +69,7 @@ export function PhoneNav() {
         useApp.getState().toOverview();
         useApp.getState().setContactOpen(true);
       })}
+      </div>
     </nav>
   );
 }

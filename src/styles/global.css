@@ -1324,11 +1324,31 @@ html[data-experience='phone'] .shortcut a {
   border-radius: 18px 18px 0 0;
   border-width: 1px 0 0;
   background: rgb(12 22 48 / 0.9);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
-.navbar--phone::-webkit-scrollbar {
+/* The items scroll sideways and fade out at an edge that hides more of them */
+.navbar__track {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+}
+
+.navbar__track[data-fade-start='true'] {
+  --fade-start: 36px;
+}
+
+.navbar__track[data-fade-end='true'] {
+  --fade-end: 36px;
+}
+
+.navbar__track::-webkit-scrollbar {
   display: none;
 }
 
