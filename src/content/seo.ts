@@ -50,6 +50,7 @@ export function renderSeoContent(): string {
     .map(
       (i) => `<article id="content-${i.id}" aria-labelledby="content-${i.id}-title">
 <h3 id="content-${i.id}-title">${esc(i.title)}</h3>
+<p><strong>${esc(i.hook)}</strong></p>
 <p>${esc(meta(i))}</p>
 <p>${esc(i.summary)}</p>
 ${i.blocks.map(block).join('\n')}
@@ -206,7 +207,18 @@ function llmsTxt(site: string): string {
       ...(i.links ?? []).map((l) => `- ${mdLink(l.label, l.href)}${l.note ? `: ${l.note}` : ''}`),
       ...(i.linkedinPost ? [`- ${mdLink('LinkedIn post', i.linkedinPost)}`] : []),
     ];
-    return [`## ${i.title}`, '', meta(i), '', i.summary, '', ...bullets, ...links]
+    return [
+      `## ${i.title}`,
+      '',
+      `**${i.hook}**`,
+      '',
+      meta(i),
+      '',
+      i.summary,
+      '',
+      ...bullets,
+      ...links,
+    ]
       .join('\n')
       .trim();
   });

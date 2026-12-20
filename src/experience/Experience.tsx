@@ -4,16 +4,7 @@ import { camera as CAM, overviewView, renderer, timeline } from '../config/theme
 import { isDebug } from '../lib/device';
 import { useApp } from '../lib/store';
 import { useScrollTimeline } from '../lib/timeline';
-import { CameraRig } from './camera/CameraRig';
-import { Renderer } from './Renderer';
-import { DebugHooks } from './DebugHooks';
-import { Atmosphere } from './world/Atmosphere';
-import { CloudLayer } from './world/CloudLayer';
-import { Islands } from './world/Islands';
-import { Life } from './world/Life';
-import { Sky } from './world/Sky';
-import { Vegetation } from './world/Vegetation';
-import { Water } from './world/Water';
+import { Scene } from './Scene';
 import { Shortcut } from '../ui/Shortcut';
 import { Navbar } from '../ui/Navbar';
 import { InfoCard } from '../ui/InfoCard';
@@ -21,23 +12,6 @@ import { MapChrome } from '../ui/MapChrome';
 import { PortraitChrome } from '../ui/PortraitChrome';
 import { Page } from '../ui/Page';
 import { useEscapeToOverview } from '../ui/useEscapeToOverview';
-
-function Scene() {
-  return (
-    <>
-      <Atmosphere />
-      <Sky />
-      <Water />
-      <Islands />
-      <Vegetation />
-      <Life />
-      <CloudLayer />
-      <CameraRig />
-      <Renderer />
-      {isDebug() && <DebugHooks />}
-    </>
-  );
-}
 
 /** Desktop experience: pinned WebGL stage for acts 1 to 3, plain HTML page for act 4. */
 export default function Experience() {

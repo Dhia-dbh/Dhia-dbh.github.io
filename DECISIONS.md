@@ -3,7 +3,7 @@
 Choices made while building the prototype, with the reason for each. Anything marked
 **confirm** is an assumption you may want to change.
 
-## Content
+## Content (first version, see the December 2026 section for what changed)
 
 - **Islands are teasers, not the CV.** Each card has one line of summary, at most three
   bullets with the impact first, and the dates. The goal is to make a visitor want the CV,
@@ -46,6 +46,86 @@ Choices made while building the prototype, with the reason for each. Anything ma
   and empty for now.
 - **House style:** the CV repo's `CLAUDE.md` bans semicolons and long dashes in visible
   text. The site follows the same rule.
+
+## December 2026: aimed at product and software employers
+
+- **Audience.** The site now speaks to product and software employers first. PhD
+  committees are out of scope for now. The headline, status line, SEO title and the
+  schema.org job title follow the product CV (`base/jobs-product`): full-stack products and
+  applied AI.
+- **Islands, in navbar order:** Work, Products, EEG, ML, Hackathons, Education, Skills.
+  Shipped work comes first. The Interests island is gone (research framing). Products took
+  the server racks in the middle of the map and Skills took the tower of books. Map
+  positions stay with their landmarks.
+- **Work** leads with RGR Call Center (the client approved being named publicly). Its
+  screenshots come from the v2 rebuild, which uses demo data only (the page itself says the
+  companies, people and numbers are fictional), so no real client data is published.
+- **Products:** AI Session Tracking System, TwinKO and Pomdora, with screenshots from their
+  repos (TwinKO's home screen shows a local folder path, so its review screens are used)
+  and a fresh capture of pomdora.vercel.app.
+- **BtalaLos is no longer on the site.**
+- **EEG rank is 36th of 1,199 (top 3%).** The proof is the official certificate
+  (`public/certificates/eeg-challenge-2026.pdf`, no private data on it), which replaces the
+  leaderboard screenshot and the Codabench link. The Codabench sealed table shows a
+  different position, so linking it would contradict the site.
+- **CV download** is built from the `base/jobs-product` branch by `scripts/build-cv.sh`,
+  whatever branch is checked out in the CV repo.
+
+- **Every island leads with a hook:** one amber line under the title with the result a
+  recruiter should take away, a number first (`hook` in `site.ts`). It also fills the phone's
+  peeking sheet, the desktop card, the list view and the crawler copy. The education hook
+  uses top 5%, as in the CV.
+- **Navbar names:** "NeurIPS" instead of "EEG" (recruiters know the conference, and the
+  official certificate says the challenge ran as part of the NeurIPS 2026 Competition Track),
+  "Germany" instead of "ML" for the TU Chemnitz internship, titled "ML and AI Internship"
+  with the DAAD scholarship as its hook. "ML engineering in Germany" read like a job title
+  and hid the scholarship and the stay abroad.
+- **No tap flash:** `-webkit-tap-highlight-color: transparent` on the root. Keyboard focus
+  rings are unchanged.
+
+## Phones: the 3D map
+
+- **Phones get the real 3D map** (`PhoneExperience`), without the desktop scroll story
+  (no night, clouds or portrait act). Chosen over a static page because the site should
+  stay interactive on phones.
+- **Bottom navbar in thumb reach:** Map, one item per island, Contact. It scrolls sideways
+  and keeps the active item centred. Tapping an item flies the camera there.
+- **Islands open as a peeking sheet** (`PhoneSheet`): a grab handle, thumbnail, dates,
+  title, organisation and a two-line summary, small enough that the whole island stays in
+  view. The camera frames the island in the band between the title and the sheet, computed
+  from the real screen height (`phoneFocusPose`). Swipe up, tap the sheet or press Details
+  to expand it to almost the full screen (a strip of map stays visible so it reads as a
+  popup). Swipe down to shrink it, and again to close it. Switching islands from the navbar
+  or the arrows while it is expanded shrinks it first, then the camera flies
+  (`goToIsland`), so the move is never hidden behind the sheet. Chosen over keeping the
+  half-screen card with a lower camera, because the peek shows the island whole and the
+  details stay one swipe away, the pattern people know from map apps.
+- **Overview, framed for a tall screen:** the map is seen from the east, so its long axis
+  runs down the screen, at the smallest distance that fits every island
+  (`phoneOverviewPose`, refitted on rotation). One finger pans, two fingers pinch zoom
+  towards the fingers, bounded to the archipelago, no rotation, so nobody gets lost. Islands
+  can be tapped. Taps are detected by hand because the pan gesture swallows the browser's
+  click.
+- **Contact sheet:** portrait, summary, email, CV, the message form and a link to the list
+  view.
+- **Cost:** about 1.1 MB on first load (three.js and the world) instead of about 160 KB, and
+  60 fps in the emulated Pixel 7 test on this machine's GPU. Real cheap Android phones may
+  run slower, DPR stays clamped to 1.5.
+- **Found on the way:** the island hover labels (drei `Html`) had a centring wrapper that
+  caught the pointer, so a click right on a landmark was measured against the label and
+  missed. The wrappers are now click-through, on desktop too.
+
+## Lite page: the voyage
+
+- **Browsers without WebGL2 (and `?lite`) get a vertical voyage:** the portrait and name,
+  then each island as a still from the 3D scene followed by the same content as the desktop
+  card (`IslandContent`, shared with `InfoCard`), linked by a dashed sea route. Island chips
+  are fixed at the bottom, in thumb reach, and highlight the island in view. The message form
+  and CV button close the page. The phone map's contact sheet links to it as the list view.
+- **The stills** are rendered once on a desktop GPU by `npm run stills`
+  (`scripts/island-stills.mjs`) into `public/islands/stills/`. Rerun it against
+  `npm run preview` after changing an island or a landmark.
+- **Slideshows accept swipes** on touch screens.
 
 ## Message form
 
@@ -148,9 +228,9 @@ Choices made while building the prototype, with the reason for each. Anything ma
 
 ## Devices and accessibility
 
-- **3D only when** the pointer is fine, the viewport is at least 1024 px wide and WebGL2
-  works. Decided once at load: narrowing a desktop window later keeps the 3D page.
-  `?3d` forces the experience, `?lite` forces the static page.
+- **Desktop story only when** the pointer is fine, the viewport is at least 1024 px wide
+  and WebGL2 works. Phones and tablets get the phone map, no WebGL2 gets the lite page. Decided once at load: narrowing a desktop window later keeps the 3D page.
+  `?3d` forces the desktop story, `?phone` the phone map, `?lite` the static page.
 - **The 3D chunk is a dynamic import.** Phones download about 156 KB in total.
 - **All island content is prerendered into `index.html`** by a small Vite plugin that reads
   `site.ts`. Crawlers and screen readers get it without JavaScript or WebGL, on mobile too.

@@ -145,12 +145,12 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   check('camera returned to overview pose', near(await camera(), overviewCam));
 
   // navbar jump, then jump again while focused
-  await page.getByRole('button', { name: 'EEG', exact: true }).click();
+  await page.getByRole('button', { name: 'NeurIPS', exact: true }).click();
   await wait(page, 2000);
   s = await state();
   check('navbar opens island', s.focusedId === 'eeg');
   await page.screenshot({ path: `${out}/05-focus-eeg.png` });
-  await page.getByRole('button', { name: 'Research', exact: true }).click();
+  await page.getByRole('button', { name: 'Germany', exact: true }).click();
   await wait(page, 2000);
   s = await state();
   check('navbar jumps straight to another island while focused', s.focusedId === 'research');
@@ -173,7 +173,7 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   await page.keyboard.press('Enter');
   await wait(page, 2000);
   s = await state();
-  check('keyboard Enter on navbar item focuses island', s.focusedId === 'projects');
+  check('keyboard Enter on navbar item focuses island', s.focusedId === 'hackathons');
   await page.screenshot({ path: `${out}/07-keyboard-hackathons.png` });
 
   // scrolling while focused returns to overview first, then the path continues
@@ -191,14 +191,14 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   // navbar click mid-scroll: scroll back to the top, then open the island
   await scrollToProgress(0.3);
   await wait(page, 1500);
-  await page.getByRole('button', { name: 'Interests', exact: true }).click();
+  await page.getByRole('button', { name: 'Products', exact: true }).click();
   await wait(page, 3500);
   s = await state();
   check(
     'navbar click mid-scroll returns to the map and opens the island',
-    s.mode === 'focused' && s.focusedId === 'interests',
+    s.mode === 'focused' && s.focusedId === 'products',
   );
-  await page.screenshot({ path: `${out}/07b-focus-interests.png` });
+  await page.screenshot({ path: `${out}/07b-focus-products.png` });
   await page.keyboard.press('Escape');
   await wait(page, 2500);
 
@@ -338,7 +338,7 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   await ctx.close();
 }
 
-// ---------------------------------------------------------------- mobile
+// ---------------------------------------------------------------- phone map
 {
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -353,14 +353,71 @@ const browser = await chromium.launch({ headless: true, args: GPU_ARGS });
   await cdp.send('Network.enable');
   cdp.on('Network.loadingFinished', (e) => (bytes += e.encodedDataLength));
   page.on('request', (r) => urls.push(r.url()));
-  await page.goto(base, { waitUntil: 'networkidle' });
+  await page.goto(`${base}/?debug`);
+  await page.waitForSelector('.loader', { state: 'detached', timeout: 90000 });
+  await wait(page, 1200);
+  await page.screenshot({ path: `${out}/15-phone-map.png` });
+  const kind = await page.evaluate(() => document.documentElement.dataset.experience);
+  check('phone gets the 3D map', kind === 'phone', kind);
+  check('phone never requests the desktop story chunk', !urls.some((u) => /\/Experience-/.test(u)));
+  const nav = await page.locator('.navbar--phone').boundingBox();
+  check(
+    'phone navbar sits at the bottom',
+    nav && nav.y + nav.height >= 844 - 1,
+    JSON.stringify(nav),
+  );
+  await page.locator('.navbar--phone button', { hasText: 'Products' }).tap();
+  await wait(page, 2600);
+  let s = await page.evaluate(() => window.__app.state());
+  check('phone navbar flies to an island and opens its sheet', s.focusedId === 'products');
+  await page.screenshot({ path: `${out}/16-phone-island.png` });
+  await page.locator('.navbar--phone button', { hasText: 'Map' }).tap();
+  await wait(page, 2200);
+  const pt = await page.evaluate(() => window.__app.project('eeg'));
+  await page.touchscreen.tap(pt.x, pt.y);
+  await wait(page, 2600);
+  s = await page.evaluate(() => window.__app.state());
+  check('tapping an island on the phone map opens it', s.focusedId === 'eeg');
+  await page.locator('.navbar--phone button', { hasText: 'Contact' }).tap();
+  await wait(page, 1200);
+  check('phone contact sheet opens', (await page.locator('.card--contact').count()) === 1);
+  await page.screenshot({ path: `${out}/17-phone-contact.png` });
+  metrics.phoneTransferKB = Math.round(bytes / 1024);
+  metrics.phoneFps = await page.evaluate(() => window.__perf?.fps);
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------- lite page
+{
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await ctx.newPage();
+  const urls = [];
+  page.on('request', (r) => urls.push(r.url()));
+  await page.goto(`${base}/?lite`, { waitUntil: 'networkidle' });
   await wait(page, 500);
-  await page.screenshot({ path: `${out}/15-mobile.png`, fullPage: true });
+  await page.screenshot({ path: `${out}/18-lite.png` });
   const threeChunk = urls.filter((u) => /Experience|three|fiber|drei/i.test(u));
-  check('mobile shows the static page', (await page.locator('.lite').count()) === 1);
-  check('mobile never requests the 3D chunk', threeChunk.length === 0, threeChunk.join(', '));
-  metrics.mobileTransferKB = Math.round(bytes / 1024);
-  metrics.mobileRequests = urls.map((u) => u.replace(base, ''));
+  check('?lite shows the voyage page', (await page.locator('.lite .voyage').count()) === 1);
+  check(
+    'the voyage page never requests a 3D chunk',
+    threeChunk.length === 0,
+    threeChunk.join(', '),
+  );
+  const nav = await page.locator('.voyage__nav').boundingBox();
+  check(
+    'voyage chips sit at the bottom',
+    nav && nav.y + nav.height >= 844 - 1,
+    JSON.stringify(nav),
+  );
+  check(
+    'voyage page has no sideways scroll',
+    (await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 0,
+  );
   await ctx.close();
 }
 

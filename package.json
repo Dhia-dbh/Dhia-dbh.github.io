@@ -12,6 +12,7 @@
     "typecheck": "tsc -b",
     "verify": "node scripts/verify.mjs",
     "og-image": "node scripts/og-image.mjs",
+    "stills": "node scripts/island-stills.mjs",
     "placeholders": "python3 scripts/gen-placeholders.py",
     "cv": "bash scripts/build-cv.sh",
     "format:check": "prettier --check ."

@@ -1,14 +1,36 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { CameraControls, CameraControlsImpl } from '@react-three/drei';
-import { Vector3 } from 'three';
-import { camera as CAM, clouds } from '../../config/theme';
+import { Box3, Vector3 } from 'three';
+import { camera as CAM, clouds, phone as PHONE } from '../../config/theme';
+import { isPhone } from '../../lib/device';
 import { useApp } from '../../lib/store';
 import { tl } from '../../lib/timeline';
 import { getWorld } from '../world/world';
-import { focusPose, overviewPosition, overviewTarget, pathPose } from './path';
+import { islands } from '../../content/site';
+import {
+  focusPose,
+  overviewPosition,
+  overviewTarget,
+  pathPose,
+  phoneFocusPose,
+  phoneOverviewPose,
+} from './path';
 
 const { ACTION } = CameraControlsImpl;
+/** Where the phone map's pan can take the camera target: the archipelago plus a margin. */
+const MAP_BOUNDS = new Box3(
+  new Vector3(
+    Math.min(...islands.map((i) => i.position[0] - i.radius)) - 4,
+    -1,
+    Math.min(...islands.map((i) => i.position[1] - i.radius)) - 4,
+  ),
+  new Vector3(
+    Math.max(...islands.map((i) => i.position[0] + i.radius)) + 4,
+    12,
+    Math.max(...islands.map((i) => i.position[1] + i.radius)) + 4,
+  ),
+);
 /** Seconds to glide from wherever the camera was onto the scroll path. */
 const BLEND_SECONDS = 1.1;
 
@@ -17,9 +39,14 @@ const BLEND_SECONDS = 1.1;
  *  overview: limited drag orbit, no zoom (the wheel always scrolls the page)
  *  focused:  smooth setLookAt transition to the island's preset view, input disabled
  *  scroll:   the scroll timeline drives the camera along the flight spline
+ * On the phone map there is no scroll mode. The overview is framed for the tall screen and
+ * takes one-finger pan and pinch zoom (no rotation, bounded to the map) instead of orbit.
  */
 export function CameraRig() {
   const ref = useRef<CameraControlsImpl>(null);
+  const phone = useMemo(() => isPhone(), []);
+  const aspect = useThree((s) => s.size.width / s.size.height);
+  const height = useThree((s) => s.size.height);
   const mode = useApp((s) => s.mode);
   const focusedId = useApp((s) => s.focusedId);
   const reduced = useApp((s) => s.reducedMotion);
@@ -33,9 +60,28 @@ export function CameraRig() {
       pathPos: new Vector3(),
       pathTarget: new Vector3(),
       blend: 1,
+      /** Overview pose actually used: the desktop preset or the fitted phone view. */
+      homePos: overviewPosition.clone(),
+      homeTarget: overviewTarget.clone(),
+      homeDistance: overviewPosition.distanceTo(overviewTarget),
     }),
     [],
   );
+
+  // Phone: refit the overview to the screen (also on rotation and resize).
+  useEffect(() => {
+    if (!phone) return;
+    tmp.homeDistance = phoneOverviewPose(aspect, tmp.homePos, tmp.homeTarget);
+    const c = ref.current;
+    if (!c) return;
+    if (useApp.getState().mode === 'overview') {
+      c.maxDistance = tmp.homeDistance * 1.05;
+      c.minDistance = tmp.homeDistance * PHONE.minZoom;
+      const p = tmp.homePos;
+      const t = tmp.homeTarget;
+      c.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false);
+    }
+  }, [phone, aspect, tmp]);
 
   // One-time configuration: rotate by left drag only, no dolly, no truck, no touch.
   useEffect(() => {
@@ -53,29 +99,48 @@ export function CameraRig() {
     c.draggingSmoothTime = 0.2;
     c.smoothTime = CAM.transitionSmoothTime;
     c.restThreshold = 0.004;
-    const p = overviewPosition;
-    const t = overviewTarget;
+    if (phone) {
+      // map-style: drag pans along the sea, pinch zooms towards the fingers
+      c.touches.one = ACTION.TOUCH_TRUCK;
+      c.touches.two = ACTION.TOUCH_DOLLY_TRUCK;
+      c.mouseButtons.left = ACTION.TRUCK;
+      c.mouseButtons.wheel = ACTION.DOLLY;
+      c.dollyToCursor = true;
+      c.truckSpeed = 1.6;
+    }
+    const p = tmp.homePos;
+    const t = tmp.homeTarget;
     c.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false);
-  }, []);
+  }, [phone, tmp]);
 
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
 
     const freeLimits = () => {
+      c.setBoundary();
+      c.minDistance = 0;
+      c.maxDistance = Infinity;
       c.minAzimuthAngle = -Infinity;
       c.maxAzimuthAngle = Infinity;
       c.minPolarAngle = 0;
       c.maxPolarAngle = Math.PI;
     };
     const overviewLimits = () => {
-      const offset = tmp.pos.subVectors(overviewPosition, overviewTarget);
+      const offset = tmp.pos.subVectors(tmp.homePos, tmp.homeTarget);
       const theta = Math.atan2(offset.x, offset.z);
       const phi = Math.acos(offset.y / offset.length());
-      c.minAzimuthAngle = theta - CAM.orbitAzimuth;
-      c.maxAzimuthAngle = theta + CAM.orbitAzimuth;
-      c.minPolarAngle = phi - CAM.orbitPolarUp;
-      c.maxPolarAngle = phi + CAM.orbitPolarDown;
+      // the phone map pans and zooms but never rotates
+      const orbit = phone ? 0 : 1;
+      c.minAzimuthAngle = theta - CAM.orbitAzimuth * orbit;
+      c.maxAzimuthAngle = theta + CAM.orbitAzimuth * orbit;
+      c.minPolarAngle = phi - CAM.orbitPolarUp * orbit;
+      c.maxPolarAngle = phi + CAM.orbitPolarDown * orbit;
+      if (phone) {
+        c.setBoundary(MAP_BOUNDS);
+        c.minDistance = tmp.homeDistance * PHONE.minZoom;
+        c.maxDistance = tmp.homeDistance * 1.05;
+      }
     };
     const go = (pos: Vector3, target: Vector3) => {
       if (reduced) {
@@ -93,19 +158,25 @@ export function CameraRig() {
       if (!b) return;
       c.enabled = false;
       freeLimits();
-      focusPose(b.content, b.top, tmp.pos, tmp.target);
+      if (phone) phoneFocusPose(b.content, b.top, aspect, height, tmp.pos, tmp.target);
+      else focusPose(b.content, b.top, tmp.pos, tmp.target);
       go(tmp.pos.clone(), tmp.target.clone());
     } else if (mode === 'overview') {
       c.normalizeRotations();
       c.getPosition(tmp.pos);
-      const atOverview = tmp.pos.distanceTo(overviewPosition) < 0.5;
+      const atOverview = tmp.pos.distanceTo(tmp.homePos) < 0.5;
       const settle = () => {
         if (useApp.getState().mode !== 'overview') return;
         overviewLimits();
         c.enabled = true;
       };
       if (atOverview) settle();
-      else go(overviewPosition, overviewTarget).then(settle);
+      else {
+        const flight = go(tmp.homePos, tmp.homeTarget);
+        // phone: fingers may take over mid-flight, the home view is inside the limits
+        if (phone) settle();
+        else flight.then(settle);
+      }
     } else if (mode === 'scroll') {
       c.enabled = false;
       freeLimits();
@@ -114,7 +185,9 @@ export function CameraRig() {
       // Leaving a focused island: glide back to the path instead of snapping.
       tmp.blend = tmp.entryPos.distanceTo(overviewPosition) < 0.5 || reduced ? 1 : 0;
     }
-  }, [mode, focusedId, reduced, tmp]);
+    // aspect is read when a move starts, a resize alone does not re-fly the camera
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, focusedId, reduced, tmp, phone]);
 
   useFrame((_, dt) => {
     const c = ref.current;

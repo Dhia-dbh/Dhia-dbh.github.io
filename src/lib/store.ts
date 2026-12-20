@@ -23,6 +23,12 @@ interface AppState {
   pendingFocus: string | null;
   /** Full-screen fade used instead of camera moves when motion is reduced. */
   cutOn: boolean;
+  /** Phone map: the contact sheet is open. Opening an island closes it. */
+  contactOpen: boolean;
+  setContactOpen: (v: boolean) => void;
+  /** Phone map: the island sheet is expanded (otherwise it peeks above the navbar). */
+  sheetFull: boolean;
+  setSheetFull: (v: boolean) => void;
   focus: (id: string) => void;
   requestFocus: (id: string) => void;
   flashCut: (midway?: () => void) => void;
@@ -45,9 +51,13 @@ export const useApp = create<AppState>((set, get) => ({
   reducedMotion: typeof window !== 'undefined' ? prefersReducedMotion() : false,
   pendingFocus: null,
   cutOn: false,
+  contactOpen: false,
+  setContactOpen: (v) => set({ contactOpen: v }),
+  sheetFull: false,
+  setSheetFull: (v) => set({ sheetFull: v }),
   focus: (id) => {
     if (get().mode === 'scroll') return;
-    set({ mode: 'focused', focusedId: id, hoveredId: null });
+    set({ mode: 'focused', focusedId: id, hoveredId: null, contactOpen: false });
   },
   requestFocus: (id) => {
     if (get().mode === 'scroll') set({ pendingFocus: id });
@@ -61,7 +71,7 @@ export const useApp = create<AppState>((set, get) => ({
     }, 150);
   },
   toOverview: () => {
-    if (get().mode === 'focused') set({ mode: 'overview', focusedId: null });
+    if (get().mode === 'focused') set({ mode: 'overview', focusedId: null, sheetFull: false });
   },
   setHovered: (id) => {
     if (get().hoveredId !== id) set({ hoveredId: id });

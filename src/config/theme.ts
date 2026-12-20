@@ -177,6 +177,25 @@ export const camera = {
   focusLateralShift: 0.17,
 };
 
+/** The phone map (portrait screens): camera framing and touch limits. */
+export const phone = {
+  overview: {
+    /** Seen from the east, so the map's long axis runs down the screen. */
+    azimuth: 90,
+    elevation: 58,
+    /** Free space in NDC units: title on top, navbar at the bottom. */
+    margin: { side: 0.04, top: 0.2, bottom: 0.2 },
+  },
+  /** Island width as a multiple of its radius that fits the screen width when focused. */
+  focusFill: 1.5,
+  /** Screen space the focused island must stay clear of, in CSS px. */
+  clear: { top: 72, nav: 62, peek: 228 },
+  /** Milliseconds the expanded sheet takes to shrink before the camera flies on. */
+  collapseMs: 280,
+  /** Closest pinch zoom, as a share of the overview distance. */
+  minZoom: 0.3,
+};
+
 export const clouds = {
   /** Bottom and top of the cloud layer. The navbar hides once the camera passes `bottom`. */
   bottom: 140,

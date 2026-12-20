@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Slide } from '../content/site';
 import { useApp } from '../lib/store';
 import { IconChevron } from './icons';
@@ -13,6 +13,7 @@ export function Slideshow({ slides, label }: { slides: Slide[]; label: string })
   const reduced = useApp((s) => s.reducedMotion);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const swipeX = useRef<number | null>(null);
   const count = slides.length;
 
   useEffect(() => {
@@ -37,7 +38,23 @@ export function Slideshow({ slides, label }: { slides: Slide[]; label: string })
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <div className="slides__frame">
+      <div
+        className="slides__frame"
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'mouse') swipeX.current = e.clientX;
+        }}
+        onPointerUp={(e) => {
+          const start = swipeX.current;
+          swipeX.current = null;
+          if (start === null || count < 2) return;
+          const dx = e.clientX - start;
+          if (Math.abs(dx) > 40) {
+            setPaused(true);
+            go(dx < 0 ? 1 : -1);
+          }
+        }}
+        onPointerCancel={() => (swipeX.current = null)}
+      >
         {slides.map((s, i) => (
           <img
             key={s.src}

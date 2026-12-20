@@ -144,7 +144,7 @@ The CV download is `public/cv.pdf`. Rebuild it from the LaTeX source with
    ```
 
 3. The slideshow and the "LinkedIn post" button appear on the card. Both fields are
-   optional: leave them out (as Skills and Interests do) and the card simply has none.
+   optional: leave them out (as Skills does) and the card simply has none.
 
 ## Change colors and motion
 

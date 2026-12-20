@@ -72,11 +72,35 @@ function IslandMesh({ b }: { b: BuiltIsland }) {
     }
   };
 
+  // Touch: the map's pan gesture swallows the browser's click, so a short tap that barely
+  // moved opens the island instead.
+  const tap = useRef<{ x: number; y: number; t: number } | null>(null);
+  const onDown = (e: ThreeEvent<PointerEvent>) => {
+    if (e.pointerType === 'mouse') return;
+    tap.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+  };
+  const onUp = (e: ThreeEvent<PointerEvent>) => {
+    const t = tap.current;
+    tap.current = null;
+    if (!t || e.pointerType === 'mouse' || !interactive) return;
+    const moved = Math.hypot(e.clientX - t.x, e.clientY - t.y);
+    if (moved < 10 && performance.now() - t.t < 500) {
+      e.stopPropagation();
+      focus(id);
+    }
+  };
+
   const showLabel = hovered && mode === 'overview';
   const lo = b.landmarkOrigin;
 
   return (
-    <group onPointerOver={onOver} onPointerOut={onOut} onClick={onClick}>
+    <group
+      onPointerOver={onOver}
+      onPointerOut={onOut}
+      onClick={onClick}
+      onPointerDown={onDown}
+      onPointerUp={onUp}
+    >
       <mesh geometry={b.island.terrain} material={terrainMat} position={b.origin} />
       <mesh
         geometry={b.landmark.solid}
@@ -85,7 +109,13 @@ function IslandMesh({ b }: { b: BuiltIsland }) {
         scale={islandsStyle.landmarkScale}
       />
       <IslandProps b={b} />
-      <Html position={[lo.x, b.top + 2.2, lo.z]} center pointerEvents="none" zIndexRange={[20, 10]}>
+      <Html
+        position={[lo.x, b.top + 2.2, lo.z]}
+        center
+        pointerEvents="none"
+        wrapperClass="island-label-wrap"
+        zIndexRange={[20, 10]}
+      >
         <div className="island-label" data-visible={showLabel} aria-hidden="true">
           <span className="island-label__title">{b.content.mapLabel}</span>
           <span className="island-label__sub">{b.content.org ?? b.content.period}</span>

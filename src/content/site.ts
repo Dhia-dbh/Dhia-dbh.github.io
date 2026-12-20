@@ -4,7 +4,7 @@
  * in visible text, plain hyphens in date ranges.
  *
  * The islands are teasers, not a copy of the CV: a few lines each, impact first, with the
- * CV one click away.
+ * CV one click away. The site is aimed at product and software employers.
  *
  * This file must stay free of browser or Three.js imports: vite.config.ts also imports it
  * to prerender the crawlable, screen-reader friendly copy into index.html.
@@ -52,6 +52,11 @@ export interface Island {
   /** Label shown on hover over the map. */
   mapLabel: string;
   title: string;
+  /**
+   * The one result a recruiter should take away, shown in amber right under the title, also
+   * in the phone's peeking sheet. Lead with a number.
+   */
+  hook: string;
   org?: string;
   location?: string;
   period: string;
@@ -79,13 +84,14 @@ export const profile = {
   /** Split used by the large name behind the portrait. */
   nameLines: ['Dhia', 'Ben Hamouda'],
   role: 'Software Engineer',
-  focus: 'AI, automation and EEG',
+  focus: 'full-stack products and applied AI',
   /** Bottom-left of the portrait section. */
-  tagline: 'I build software, automate workflows and train AI models on brain signals.',
+  tagline:
+    'I design, build and ship software, from the first idea to the app people use every day.',
   /** Bottom-right of the portrait section. */
-  status: 'Open to software and AI engineering roles, and to EEG research in medicine.',
+  status: 'Open to software, full-stack and AI product engineering roles, remote or in Europe.',
   summary:
-    "I'm a software engineer who enjoys building software, automating workflows and training AI models on EEG. I'm especially interested in EEG research in the medical field.",
+    "I'm a full-stack and AI product engineer. I design, build and maintain software. A platform I built has run a call center's daily work for 1.5 years, and I bring an applied machine learning background to the products I build.",
   email: 'dhiabenhamouda.pro@gmail.com',
   links: {
     github: 'https://github.com/Dhia-dbh',
@@ -102,80 +108,68 @@ export const profile = {
   siteUrl: 'https://dhia-dbh.github.io/',
 } as const;
 
+/**
+ * Order here is the navbar and card order, aimed at product and software employers: shipped
+ * work first. Map positions stay with each landmark.
+ */
 export const islands: Island[] = [
   {
-    id: 'education',
-    navLabel: 'Education',
-    mapLabel: 'Education',
-    title: 'Computer Science Engineering',
-    org: 'ISIMM, University of Monastir',
-    location: 'Tunisia',
-    period: '09/2021 - 10/2026',
-    summary: 'A five-year software engineering degree, finished with the highest honors.',
+    id: 'work',
+    navLabel: 'Work',
+    mapLabel: 'Work',
+    title: 'Work experience',
+    hook: "A platform I built has run a call center's daily work for 1.5 years",
+    org: 'RGR Call Center, Proxym Group and OZEOL',
+    period: '2024 - 2026',
+    summary: 'Software people rely on at work, from a call center platform to LLM and document AI.',
     blocks: [
       {
+        heading: 'RGR Call Center, Italy',
+        meta: 'Freelance Full-Stack Developer, 06/2024 - 09/2026, remote',
         items: [
-          '1st of 57 in my class in 2024',
-          'Highest honors (Mention Excellent), in the top 5% every year',
-          'Thesis on machine learning for batteries, graded 18/20',
+          'Built its main platform in React, Tailwind CSS and Supabase, used daily by its agents and admins since 06/2025',
+          'Ran maintenance and support after launch, from bug fixes and outages to change requests',
+          'Started a v2 rebuild on my own initiative, tested end to end with pgTAP and Playwright',
         ],
       },
-    ],
-    gallery: [
-      {
-        src: 'islands/education/graduation.jpg',
-        alt: 'Dhia smiling in his graduation gown and ISIMM stole',
-        caption: 'Graduation day, 2026',
-      },
-      {
-        src: 'islands/education/graduation-friends.jpg',
-        alt: 'Dhia in his graduation gown with six friends in the ISIMM courtyard',
-        caption: 'With friends from ISIMM',
-      },
-    ],
-    linkedinPost: 'https://lnkd.in/p/en4FpSr2',
-    flag: 'tn',
-    landmark: 'university',
-    seed: 11,
-    position: [-52, 12],
-    radius: 12,
-    camera: { azimuth: 8, elevation: 24, distance: 44 },
-  },
-  {
-    id: 'industry',
-    navLabel: 'Industry',
-    mapLabel: 'Industry',
-    title: 'AI engineering internships',
-    org: 'Proxym Group and OZEOL',
-    location: 'Sousse, Tunisia',
-    period: '2024 - 2025',
-    summary: 'LLM and NLP prototypes taken from an idea to a service people used at work.',
-    blocks: [
       {
         heading: 'Proxym Group',
-        meta: 'Junior AI Engineer, 06/2025 - 08/2025',
-        items: ['LLM-as-a-Judge for SQL, a reported 12% faster query runtime on 162 queries'],
+        meta: 'Junior AI Engineer, 06/2025 - 08/2025, Sousse',
+        items: [
+          'LLM-as-a-Judge for SQL with LangChain and LangGraph, a reported 12% faster query runtime on 162 queries',
+          'Credit decision support prototype with a FastAPI service and a React interface',
+        ],
       },
       {
         heading: 'OZEOL',
-        meta: 'AI Automation Engineer, 06/2024 - 09/2024',
+        meta: 'AI Automation Engineer, 06/2024 - 09/2024, Sousse',
         items: ['OCR and NLP pipeline that cut document-processing time by about 50%'],
       },
     ],
     links: [{ label: 'OZEOL internship post', href: 'https://lnkd.in/p/eYr_R9-V' }],
     gallery: [
       {
-        src: 'islands/industry/proxym-office.jpg',
+        src: 'islands/work/rgr-admin.jpg',
+        alt: 'Admin overview of the RGR Call Center platform: monthly appointments chart, appointments to review and operator ranking',
+        caption: 'RGR Call Center, the v2 admin overview (demo data)',
+      },
+      {
+        src: 'islands/work/rgr-agent.jpg',
+        alt: "An agent's appointment list in the RGR Call Center platform, with a monthly chart and appointments to reschedule",
+        caption: "An agent's appointments in v2 (demo data)",
+      },
+      {
+        src: 'islands/work/proxym-office.jpg',
         alt: 'The Proxym Group office building',
         caption: 'Proxym Group, Sousse',
       },
       {
-        src: 'islands/industry/proxym-desk.jpg',
+        src: 'islands/work/proxym-desk.jpg',
         alt: 'A laptop and monitor with code and a web app during the Proxym internship',
         caption: 'My desk at Proxym',
       },
       {
-        src: 'islands/industry/ozeol-team.jpg',
+        src: 'islands/work/ozeol-team.jpg',
         alt: 'Dhia with the OZEOL team in front of a wall of flags',
         caption: 'With the OZEOL team',
       },
@@ -188,92 +182,97 @@ export const islands: Island[] = [
     camera: { azimuth: 4, elevation: 24, distance: 48 },
   },
   {
-    id: 'projects',
-    navLabel: 'Hackathons',
-    mapLabel: 'Hackathons',
-    title: 'Hackathons and side projects',
-    org: '15+ hackathons, 5 first prizes',
-    period: '2022 - 2025',
-    summary: 'I like building fast, from 12-hour prototypes to tools I use every day.',
+    id: 'products',
+    navLabel: 'Products',
+    mapLabel: 'Products',
+    title: 'Products I built',
+    hook: '3 apps designed, built and released on my own, all open source',
+    org: 'AI Session Tracking System, TwinKO and Pomdora',
+    period: '2026',
+    summary: 'Apps I took from the idea and the architecture to people using them.',
     blocks: [
       {
+        heading: 'AI Session Tracking System',
+        meta: 'GNOME extension, JavaScript',
         items: [
-          'AI NIGHT: 1st in all three challenges in one night, and three internship offers',
-          '1st at AI Wave with a generative AI that runs social media accounts, and at Code of Duty with EducationAi',
-          'A2SV: won the regional round and reached the Africa-wide semi-finals',
-          'BtalaLos, my own job-search app that tailors CVs and tracks applications',
+          'Tracks parallel Claude and Codex sessions so attention goes where it is needed. Increased productivity by 27%',
+          'Tested on the most used Linux distributions and 10 GNOME versions',
+        ],
+      },
+      {
+        heading: 'TwinKO',
+        meta: 'Android and desktop, Flutter',
+        items: [
+          'On-device duplicate photo cleaner, comparing photos with MobileNetV4 and DINOv2 embeddings on ONNX Runtime',
+          'Test users cleared 3 GB of storage on average on their first day',
+        ],
+      },
+      {
+        heading: 'Pomdora',
+        meta: 'Web app, Svelte and Supabase',
+        items: [
+          'Gamified focus timer with a live companion, a shop, offline mode and leaderboards with friends',
+          "Adaptive breaks that follow the user's concentration as motivation and energy change",
         ],
       },
     ],
     links: [
-      { label: 'EducationAi', href: 'https://github.com/Dhia-dbh/EducationAi' },
-      { label: 'BtalaLos', href: 'https://github.com/Dhia-dbh/BtalaLos' },
-      { label: 'All projects', href: 'https://github.com/Dhia-dbh' },
+      {
+        label: 'Session tracker',
+        href: 'https://github.com/Dhia-dbh/gnome-claude-codex-sessions',
+        note: 'The session tracker README has a demo video.',
+      },
+      { label: 'TwinKO', href: 'https://github.com/Dhia-dbh/twinko' },
+      { label: 'Try Pomdora', href: 'https://pomdora.vercel.app' },
     ],
     gallery: [
       {
-        src: 'islands/projects/ai-night-prize.jpg',
-        alt: 'Dhia and his teammates on stage holding the AI NIGHT first prize check',
-        caption: 'One of our three first prizes at AI NIGHT',
+        src: 'islands/products/session-tracker.jpg',
+        alt: 'Session tracker menu listing Claude Code and Codex accounts with usage bars and the state of each session',
+        caption: 'AI Session Tracking System in the GNOME top bar',
       },
       {
-        src: 'islands/projects/ai-night-pitch.jpg',
-        alt: 'Dhia pitching on stage for the ClassQuiz challenge at AI NIGHT',
-        caption: 'Pitching for the ClassQuiz challenge at AI NIGHT',
+        src: 'islands/products/twinko.jpg',
+        alt: 'TwinKO showing five near-identical mountain photos, two of them marked to keep',
+        caption: 'TwinKO, keeping the best shots of one moment',
       },
       {
-        src: 'islands/projects/ai-wave-prize.jpg',
-        alt: 'The P for Positivity team receiving the AI Wave prize check',
-        caption: 'First prize at AI Wave',
+        src: 'islands/products/twinko-phone.jpg',
+        alt: 'TwinKO on a phone, reviewing four photos of the same eclipse',
+        caption: 'TwinKO on Android',
       },
       {
-        src: 'islands/projects/ai-wave-group.jpg',
-        alt: 'All AI Wave participants in a group photo',
-        caption: 'AI Wave, 2nd edition',
-      },
-      {
-        src: 'islands/projects/ieeextreme-prize.jpg',
-        alt: 'An IEEE envelope marked First Prize',
-        caption: 'IEEEXtreme 2021, first at ISIMM',
-      },
-      {
-        src: 'islands/projects/ieeextreme-team.jpg',
-        alt: 'Dhia and two teammates holding IEEEXtreme certificates',
-        caption: 'The IEEEXtreme 2021 team',
+        src: 'islands/products/pomdora.jpg',
+        alt: 'Pomdora focus timer with a pixel-art companion, an adaptive focus plan and daily stats',
+        caption: 'Pomdora, live on Vercel',
       },
     ],
-    linkedinPost: 'https://lnkd.in/p/e5xXAGYU',
-    landmark: 'workshop',
-    seed: 37,
-    position: [12, 26],
-    radius: 11,
-    camera: { azimuth: -4, elevation: 20, distance: 37 },
+    landmark: 'servers',
+    seed: 67,
+    position: [-4, -16],
+    radius: 10,
+    camera: { azimuth: 0, elevation: 26, distance: 40 },
   },
   {
     id: 'eeg',
-    navLabel: 'EEG',
-    mapLabel: 'EEG challenge',
+    navLabel: 'NeurIPS',
+    mapLabel: 'NeurIPS competition',
     title: 'EEG Foundation Challenge',
-    org: 'NeurIPS Brain and Body Workshop',
+    hook: 'Top 3%: 36th of 1,199 in a NeurIPS 2026 competition',
+    org: 'NeurIPS 2026 Competition Track',
     period: '2025 - 2026',
     summary:
-      "An international brain-computer interface competition, with a track sponsored by Meta FAIR. I entered two years in a row, on my own, with a 4 GB laptop GPU and Kaggle's free cloud GPUs (kudos to Kaggle).",
+      "An international AI competition on decoding brain signals, with a track sponsored by Meta FAIR. I entered two years in a row, on my own, with a 4 GB laptop GPU and Kaggle's free cloud GPUs (kudos to Kaggle).",
     blocks: [
       {
         items: [
-          'Ranked 43rd of 1,199 participants in 2026 (top 4%), ahead of several university lab teams',
+          'Ahead of several university lab teams, as a solo entrant',
           '0.813 balanced accuracy on people and sessions the model had never seen (chance is 0.33)',
           'Small, careful models beat much larger EEG foundation models',
         ],
       },
     ],
-    links: [
-      {
-        label: 'Official results',
-        href: 'https://www.codabench.org/competitions/17982/#/results-tab',
-        note: 'On Codabench, open the Sealed phase: it is the final, official ranking. The warm-up phase does not count.',
-      },
-    ],
+    links: [{ label: 'Official certificate', href: 'certificates/eeg-challenge-2026.pdf' }],
     gallery: [
       {
         src: 'islands/eeg/competition.jpg',
@@ -281,9 +280,9 @@ export const islands: Island[] = [
         caption: 'Neural Interfaces 2026, Track 2: BCI decoding',
       },
       {
-        src: 'islands/eeg/leaderboard.jpg',
-        alt: 'Leaderboard row: rank 43, user Dhiadbh, score 0.813',
-        caption: 'Final leaderboard: 43rd with 0.813',
+        src: 'islands/eeg/certificate.jpg',
+        alt: 'Certificate of the EEG/EMG Foundation Challenge 2026: Dhia Ben Hamouda ranked 36th in Track 2, BCI decoding',
+        caption: 'Official certificate: 36th in Track 2',
       },
     ],
     linkedinPost: 'https://lnkd.in/p/eT6j7Uer',
@@ -295,20 +294,21 @@ export const islands: Island[] = [
   },
   {
     id: 'research',
-    navLabel: 'Research',
-    mapLabel: 'Research stay',
-    title: 'Research stay in Germany',
+    navLabel: 'Germany',
+    mapLabel: 'Internship in Germany',
+    title: 'ML and AI Internship',
+    hook: 'Selected for a DAAD scholarship: 6 months in a German university lab',
     org: 'TU Chemnitz, Measurement and Sensor Technology',
     location: 'Chemnitz, Germany',
     period: '02/2026 - 07/2026',
     summary:
-      "My end-of-studies internship: six months in a German lab on a DAAD scholarship, teaching models to read a battery's charge from its impedance.",
+      "My end-of-studies internship as a junior ML and AI engineer: teaching models to read a battery's charge from its impedance.",
     blocks: [
       {
         items: [
-          'Compared 5 data representations in one framework, testing on battery cells never seen in training',
-          'Error down to 2.98 state-of-charge points',
-          'Explained what the models rely on with SHAP and Grad-CAM',
+          'Models in PyTorch and scikit-learn that predict charge level with a 2.98% RMSE on battery cells never seen in training',
+          'Explainable AI (SHAP, Grad-CAM) to show what drives each prediction',
+          'Deployed the models, with inference served through an API',
         ],
       },
     ],
@@ -339,21 +339,149 @@ export const islands: Island[] = [
     camera: { azimuth: -6, elevation: 20, distance: 40 },
   },
   {
+    id: 'hackathons',
+    navLabel: 'Hackathons',
+    mapLabel: 'Hackathons',
+    title: 'Hackathons',
+    hook: '5 first prizes in 15+ hackathons',
+    org: 'AI NIGHT, AI Wave, Code of Duty, A2SV and IEEEXtreme',
+    period: '2021 - 2024',
+    summary: 'Where I learned to build fast: working prototypes in 12 hours, pitched on stage.',
+    blocks: [
+      {
+        items: [
+          'AI NIGHT: 1st in all three challenges in one night, and three internship offers',
+          '1st at AI Wave with a generative AI that runs social media accounts, and at Code of Duty with EducationAi',
+          'A2SV: won the regional round and reached the Africa-wide semi-finals',
+        ],
+      },
+    ],
+    links: [
+      { label: 'EducationAi', href: 'https://github.com/Dhia-dbh/EducationAi' },
+      { label: 'All projects', href: 'https://github.com/Dhia-dbh' },
+    ],
+    gallery: [
+      {
+        src: 'islands/hackathons/ai-night-prize.jpg',
+        alt: 'Dhia and his teammates on stage holding the AI NIGHT first prize check',
+        caption: 'One of our three first prizes at AI NIGHT',
+      },
+      {
+        src: 'islands/hackathons/ai-night-pitch.jpg',
+        alt: 'Dhia pitching on stage for the ClassQuiz challenge at AI NIGHT',
+        caption: 'Pitching for the ClassQuiz challenge at AI NIGHT',
+      },
+      {
+        src: 'islands/hackathons/ai-wave-prize.jpg',
+        alt: 'The P for Positivity team receiving the AI Wave prize check',
+        caption: 'First prize at AI Wave',
+      },
+      {
+        src: 'islands/hackathons/ai-wave-group.jpg',
+        alt: 'All AI Wave participants in a group photo',
+        caption: 'AI Wave, 2nd edition',
+      },
+      {
+        src: 'islands/hackathons/ieeextreme-prize.jpg',
+        alt: 'An IEEE envelope marked First Prize',
+        caption: 'IEEEXtreme 2021, first at ISIMM',
+      },
+      {
+        src: 'islands/hackathons/ieeextreme-team.jpg',
+        alt: 'Dhia and two teammates holding IEEEXtreme certificates',
+        caption: 'The IEEEXtreme 2021 team',
+      },
+    ],
+    linkedinPost: 'https://lnkd.in/p/e5xXAGYU',
+    landmark: 'workshop',
+    seed: 37,
+    position: [12, 26],
+    radius: 11,
+    camera: { azimuth: -4, elevation: 20, distance: 37 },
+  },
+  {
+    id: 'education',
+    navLabel: 'Education',
+    mapLabel: 'Education',
+    title: 'Computer Science Engineering',
+    hook: '1st of 57 in 2024, in the top 5% of my class every year',
+    org: 'ISIMM, University of Monastir',
+    location: 'Tunisia',
+    period: '09/2021 - 10/2026',
+    summary: 'A five-year software engineering degree, finished with the highest honors.',
+    blocks: [
+      {
+        items: [
+          "Software engineering specialisation, comparable to a German Master's degree",
+          'Highest honors (Mention Excellent)',
+          'Thesis on machine learning for batteries at TU Chemnitz, graded 18/20',
+        ],
+      },
+    ],
+    gallery: [
+      {
+        src: 'islands/education/graduation.jpg',
+        alt: 'Dhia smiling in his graduation gown and ISIMM stole',
+        caption: 'Graduation day, 2026',
+      },
+      {
+        src: 'islands/education/graduation-friends.jpg',
+        alt: 'Dhia in his graduation gown with six friends in the ISIMM courtyard',
+        caption: 'With friends from ISIMM',
+      },
+    ],
+    linkedinPost: 'https://lnkd.in/p/en4FpSr2',
+    flag: 'tn',
+    landmark: 'university',
+    seed: 11,
+    position: [-52, 12],
+    radius: 12,
+    camera: { azimuth: 8, elevation: 24, distance: 44 },
+  },
+  {
     id: 'skills',
     navLabel: 'Skills',
     mapLabel: 'Skills',
     title: 'Tech stack',
+    hook: 'TypeScript, React and Supabase for products, Python and PyTorch for AI',
     org: 'Tools I use day to day',
     period: 'As of 2026',
-    summary: 'From brain signals and model training to APIs, interfaces and the cloud.',
+    summary: 'From the interface and the database to the models behind them.',
     blocks: [
       {
-        heading: 'AI and data',
-        tags: ['PyTorch', 'scikit-learn', 'MNE-Python', 'Hugging Face', 'LangChain', 'MLflow'],
+        heading: 'Product engineering',
+        tags: [
+          'TypeScript',
+          'React',
+          'Tailwind CSS',
+          'Svelte',
+          'Supabase',
+          'PostgreSQL',
+          'FastAPI',
+          'Node.js',
+          'Flutter',
+        ],
       },
       {
-        heading: 'Software',
-        tags: ['Python', 'TypeScript', 'SQL', 'FastAPI', 'React', 'Docker', 'AWS'],
+        heading: 'AI and ML',
+        tags: [
+          'Python',
+          'PyTorch',
+          'scikit-learn',
+          'Hugging Face',
+          'ONNX Runtime',
+          'LangChain',
+          'LangGraph',
+          'SHAP',
+        ],
+      },
+      {
+        heading: 'Testing and delivery',
+        tags: ['Playwright', 'Vitest', 'pgTAP', 'Docker', 'AWS', 'Vercel', 'GitHub Actions'],
+      },
+      {
+        heading: 'Agentic development',
+        items: ['Claude Code and Codex, under my own review and tests'],
       },
       {
         heading: 'Languages',
@@ -367,30 +495,6 @@ export const islands: Island[] = [
         note: 'English C1 or higher on the onSET test (April 2025, 85%). The certificate carries its verification code.',
       },
     ],
-    landmark: 'servers',
-    seed: 67,
-    position: [-4, -16],
-    radius: 10,
-    camera: { azimuth: 0, elevation: 26, distance: 40 },
-  },
-  {
-    id: 'interests',
-    navLabel: 'Interests',
-    mapLabel: 'Research interests',
-    title: 'What I want to work on',
-    org: 'Questions I keep coming back to',
-    period: 'Next',
-    summary: 'Most of all, EEG research that can help in medicine.',
-    blocks: [
-      {
-        items: [
-          'EEG decoding that works for people a model has never seen',
-          'Small, reliable AI agents built on good design and evaluation, not scale',
-          'Machine learning for batteries',
-        ],
-      },
-    ],
-    links: [{ label: 'GitHub', href: 'https://github.com/Dhia-dbh' }],
     landmark: 'books',
     seed: 79,
     position: [-38, -30],
@@ -408,9 +512,9 @@ export const loaderPhrases = [
 ];
 
 export const seo = {
-  title: 'Dhia Ben Hamouda, software and AI engineer',
+  title: 'Dhia Ben Hamouda, software engineer for full-stack products and applied AI',
   description:
-    'Dhia Ben Hamouda, software and AI engineer. Top 4% in the NeurIPS EEG Foundation Challenge, open to AI engineering roles and a PhD in EEG research.',
+    'Dhia Ben Hamouda, full-stack and AI product engineer. Built a call center platform in daily use for 1.5 years, released three open-source apps and finished top 3% in the NeurIPS EEG Foundation Challenge.',
   ogImage: 'og-image.jpg',
   ogImageAlt: 'A map of seven low-poly islands, one per chapter of Dhia Ben Hamouda’s story',
   /** Photo of the person in the structured data (path in public/). */
@@ -427,7 +531,7 @@ export const seo = {
   person: {
     givenName: 'Dhia',
     familyName: 'Ben Hamouda',
-    jobTitle: 'Software and AI Engineer',
+    jobTitle: 'Software Engineer',
     alumniOf: [
       {
         name: 'Higher Institute of Computer Science and Mathematics of Monastir (ISIMM)',
@@ -442,34 +546,43 @@ export const seo = {
     ],
     knowsAbout: [
       'Software engineering',
+      'Full-stack development',
+      'Product engineering',
+      'Web applications',
+      'End-to-end testing',
       'Machine learning',
       'Deep learning',
+      'Large language models',
+      'LLM evaluation',
+      'AI agents',
+      'Natural language processing',
+      'Workflow automation',
+      'Explainable AI',
       'Electroencephalography (EEG)',
       'Brain-computer interfaces',
-      'Large language models',
-      'Natural language processing',
-      'AI agents',
-      'Workflow automation',
-      'Battery state-of-charge estimation',
-      'Electrochemical impedance spectroscopy',
-      'Explainable AI',
+      'TypeScript',
+      'React',
+      'Tailwind CSS',
+      'Svelte',
+      'Supabase',
+      'PostgreSQL',
+      'FastAPI',
+      'Node.js',
+      'Flutter',
+      'Python',
       'PyTorch',
       'scikit-learn',
-      'MNE-Python',
       'Hugging Face',
+      'ONNX Runtime',
       'LangChain',
-      'MLflow',
-      'Python',
-      'TypeScript',
-      'SQL',
-      'FastAPI',
-      'React',
+      'LangGraph',
+      'Playwright',
       'Docker',
       'AWS',
     ],
     languages: ['Arabic', 'English', 'French', 'German'],
     awards: [
-      'EEG Foundation Challenge 2026 (NeurIPS Brain and Body Workshop): 43rd of 1,199 participants',
+      'EEG Foundation Challenge 2026 (NeurIPS Brain and Body Workshop): 36th of 1,199 participants',
       'DAAD KOSPIE scholarship, 2026',
       'Highest honors (Mention Excellent), engineering degree, ISIMM',
       '1st of 57 in class, ISIMM, 2024',
