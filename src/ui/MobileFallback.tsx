@@ -64,10 +64,10 @@ export function MobileFallback() {
           </h2>
           <img
             className="lite__portrait"
-            src="portrait/portrait-a.webp"
-            alt={`Portrait of ${profile.name}`}
-            width={1200}
-            height={1600}
+            src="portrait/graduation.webp"
+            alt={`${profile.name} at graduation`}
+            width={600}
+            height={800}
             decoding="async"
           />
         </div>
@@ -77,7 +77,11 @@ export function MobileFallback() {
         </p>
 
         <nav className="lite__links" aria-label="CV and profiles">
-          <a className="lite__btn lite__btn--cv" href={profile.links.cv} download>
+          <a
+            className="lite__btn lite__btn--cv"
+            href={profile.links.cv}
+            download="BenHamouda_Dhia-CV.pdf"
+          >
             <IconDownload size={20} />
             CV
             <span className="sr-only"> (download PDF)</span>
@@ -150,7 +154,11 @@ export function MobileFallback() {
           <IconMail size={20} />
           {profile.email}
         </a>
-        <a className="btn btn--primary lite__cv" href={profile.links.cv} download>
+        <a
+          className="btn btn--primary lite__cv"
+          href={profile.links.cv}
+          download="BenHamouda_Dhia-CV.pdf"
+        >
           <IconDownload size={16} />
           Download CV (PDF)
         </a>

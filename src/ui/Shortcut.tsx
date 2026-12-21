@@ -5,7 +5,12 @@ import { ExternalLink, IconDownload, IconGitHub, IconLinkedIn } from './icons';
 export function Shortcut() {
   return (
     <nav className="shortcut" aria-label="CV and profiles">
-      <a className="shortcut__cv" href={profile.links.cv} download title="Download my CV (PDF)">
+      <a
+        className="shortcut__cv"
+        href={profile.links.cv}
+        download="BenHamouda_Dhia-CV.pdf"
+        title="Download my CV (PDF)"
+      >
         <IconDownload size={15} />
         CV
       </a>

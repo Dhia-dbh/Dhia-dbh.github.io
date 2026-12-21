@@ -34,7 +34,11 @@ export function Page() {
                 </ExternalLink>
               </li>
             </ul>
-            <a className="btn btn--primary" href={profile.links.cv} download>
+            <a
+              className="btn btn--primary"
+              href={profile.links.cv}
+              download="BenHamouda_Dhia-CV.pdf"
+            >
               <IconDownload size={16} />
               Download CV (PDF)
             </a>

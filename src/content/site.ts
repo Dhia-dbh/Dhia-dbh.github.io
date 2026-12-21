@@ -96,7 +96,7 @@ export const profile = {
   links: {
     github: 'https://github.com/Dhia-dbh',
     linkedin: 'https://linkedin.com/in/dhiabenhamouda',
-    cv: 'cv.pdf',
+    cv: 'BenHamouda_Dhia-CV.pdf',
   },
   /**
    * Where the message form posts. FormSubmit emails each message to the address in the URL.
@@ -110,7 +110,8 @@ export const profile = {
 
 /**
  * Order here is the navbar and card order, aimed at product and software employers: shipped
- * work first. Map positions stay with each landmark.
+ * work first. Positions run west to east in the same order, so the map reads like the navbar:
+ * left to right on desktop (camera from the south), top to bottom on phones (camera from the east).
  */
 export const islands: Island[] = [
   {
@@ -177,7 +178,7 @@ export const islands: Island[] = [
     linkedinPost: 'https://lnkd.in/p/eDmxR5sP',
     landmark: 'office',
     seed: 23,
-    position: [-24, 30],
+    position: [-52, 12],
     radius: 11,
     camera: { azimuth: 4, elevation: 24, distance: 48 },
   },
@@ -249,7 +250,7 @@ export const islands: Island[] = [
     ],
     landmark: 'servers',
     seed: 67,
-    position: [-4, -16],
+    position: [-38, -30],
     radius: 10,
     camera: { azimuth: 0, elevation: 26, distance: 40 },
   },
@@ -288,7 +289,7 @@ export const islands: Island[] = [
     linkedinPost: 'https://lnkd.in/p/eT6j7Uer',
     landmark: 'antenna',
     seed: 41,
-    position: [48, 8],
+    position: [-24, 30],
     radius: 11,
     camera: { azimuth: -10, elevation: 24, distance: 50 },
   },
@@ -334,7 +335,7 @@ export const islands: Island[] = [
     sign: 'textures/sign-tuc-mst.png',
     landmark: 'observatory',
     seed: 53,
-    position: [30, -28],
+    position: [-4, -16],
     radius: 13,
     camera: { azimuth: -6, elevation: 20, distance: 40 },
   },
@@ -434,7 +435,7 @@ export const islands: Island[] = [
     flag: 'tn',
     landmark: 'university',
     seed: 11,
-    position: [-52, 12],
+    position: [30, -28],
     radius: 12,
     camera: { azimuth: 8, elevation: 24, distance: 44 },
   },
@@ -497,7 +498,7 @@ export const islands: Island[] = [
     ],
     landmark: 'books',
     seed: 79,
-    position: [-38, -30],
+    position: [48, 8],
     radius: 11,
     camera: { azimuth: 6, elevation: 26, distance: 44 },
   },
@@ -516,7 +517,8 @@ export const seo = {
   description:
     'Dhia Ben Hamouda, full-stack and AI product engineer. Built a call center platform in daily use for 1.5 years, released three open-source apps and finished top 3% in the NeurIPS EEG Foundation Challenge.',
   ogImage: 'og-image.jpg',
-  ogImageAlt: 'A map of seven low-poly islands, one per chapter of Dhia Ben Hamouda’s story',
+  ogImageAlt:
+    'Dhia Ben Hamouda, software engineer, with three key results beside a map of seven low-poly islands',
   /** Photo of the person in the structured data (path in public/). */
   photo: 'portrait/portrait-a.webp',
   /**

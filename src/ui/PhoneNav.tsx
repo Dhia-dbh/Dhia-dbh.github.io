@@ -60,15 +60,15 @@ export function PhoneNav() {
         data-fade-end={edges.end}
         onScroll={onScroll}
       >
-      {item('map', 'Map', () => {
-        useApp.getState().setContactOpen(false);
-        useApp.getState().toOverview();
-      })}
-      {islands.map((i) => item(i.id, i.navLabel, () => goToIsland(i.id)))}
-      {item('contact', 'Contact', () => {
-        useApp.getState().toOverview();
-        useApp.getState().setContactOpen(true);
-      })}
+        {item('map', 'Map', () => {
+          useApp.getState().setContactOpen(false);
+          useApp.getState().toOverview();
+        })}
+        {islands.map((i) => item(i.id, i.navLabel, () => goToIsland(i.id)))}
+        {item('contact', 'Contact', () => {
+          useApp.getState().toOverview();
+          useApp.getState().setContactOpen(true);
+        })}
       </div>
     </nav>
   );

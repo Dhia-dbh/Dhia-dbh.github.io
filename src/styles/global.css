@@ -981,8 +981,7 @@ html[data-experience='lite'] {
 }
 
 .lite__name {
-  position: absolute;
-  inset: 0 0 auto;
+  position: relative;
   margin: 0;
   font-family: var(--font-display);
   font-weight: 900;
@@ -1002,8 +1001,9 @@ html[data-experience='lite'] {
   display: block;
   width: min(74vw, 330px);
   height: auto;
-  /* the head only grazes the bottom of the name */
-  margin: 9vw auto 0;
+  /* the graduation photo sits under the name, framed as a card */
+  margin: 20px auto 0;
+  border-radius: 20px 20px 0 0;
   mask-image: linear-gradient(to bottom, #000 82%, transparent);
 }
 
@@ -1546,7 +1546,7 @@ html[data-experience='phone'] .sheet .card__actions {
   height: 76px;
   border-radius: 50%;
   object-fit: cover;
-  object-position: 50% 18%;
+  object-position: 50% 50%;
   background: var(--ink-raised);
 }
 

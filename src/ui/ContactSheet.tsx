@@ -9,10 +9,10 @@ export function ContactSheet({ onClose }: { onClose: () => void }) {
       <div className="contact-sheet__head">
         <img
           className="contact-sheet__portrait"
-          src="portrait/portrait-a.webp"
-          alt={`Portrait of ${profile.name}`}
-          width={1200}
-          height={1600}
+          src="portrait/graduation-face.webp"
+          alt={`${profile.name} at graduation`}
+          width={360}
+          height={360}
           decoding="async"
         />
         <div>
@@ -31,7 +31,11 @@ export function ContactSheet({ onClose }: { onClose: () => void }) {
         <IconMail size={18} />
         {profile.email}
       </a>
-      <a className="btn btn--primary contact-sheet__cv" href={profile.links.cv} download>
+      <a
+        className="btn btn--primary contact-sheet__cv"
+        href={profile.links.cv}
+        download="BenHamouda_Dhia-CV.pdf"
+      >
         <IconDownload size={16} />
         Download CV (PDF)
       </a>
