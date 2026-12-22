@@ -112,7 +112,11 @@ export function PhoneSheet() {
 
         {full ? (
           <div key={`${island.id}-full`} className="sheet__body">
-            <IslandContent island={island} titleId="island-card-title" />
+            <IslandContent
+              island={island}
+              titleId="island-card-title"
+              onDemos={() => useApp.getState().openDemos()}
+            />
           </div>
         ) : (
           <div

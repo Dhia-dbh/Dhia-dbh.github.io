@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
-import { SRGBColorSpace } from 'three';
+import { SRGBColorSpace, type Camera, type Object3D, type Scene, type WebGLRenderer } from 'three';
 import { isDebug } from '../lib/device';
 import { useApp } from '../lib/store';
 import { tl } from '../lib/timeline';
+import { NEAR_LAYER, starsLive } from './comets/live';
 import { PortraitPass } from './portrait/PortraitPass';
 
 // Relative to the page, so the site also works under a sub-path (GitHub Pages).
@@ -17,8 +18,30 @@ declare global {
 }
 
 /**
+ * Draws the whole scene once behind the loader, hidden and off-screen objects included, so
+ * every geometry and texture is on the graphics card before the flight. Otherwise the first
+ * frame with the planets in it would stutter.
+ */
+function drawEverything(gl: WebGLRenderer, scene: Scene, camera: Camera) {
+  const hidden: Object3D[] = [];
+  const culled: Object3D[] = [];
+  scene.traverse((o) => {
+    if (!o.visible) hidden.push(o);
+    if (o.frustumCulled) culled.push(o);
+  });
+  for (const o of hidden) o.visible = true;
+  for (const o of culled) o.frustumCulled = false;
+  gl.render(scene, camera);
+  camera.layers.set(NEAR_LAYER);
+  gl.render(scene, camera);
+  camera.layers.set(0);
+  for (const o of hidden) o.visible = false;
+  for (const o of culled) o.frustumCulled = true;
+}
+
+/**
  * Owns the render loop (priority 1 replaces R3F's default render): the world first, then the
- * portrait pass on top in the same context. Also warms up shaders before the loader lifts.
+ * portrait pass on top in the same context, then the shooting stars nearer than the portrait. Also warms up shaders before the loader lifts.
  */
 export function Renderer() {
   const gl = useThree((s) => s.gl);
@@ -58,6 +81,9 @@ export function Renderer() {
       pass.drawName();
       await gl.compileAsync(scene, camera);
       await pass.compile(gl);
+      if (!alive) return;
+      drawEverything(gl, scene, camera);
+      pass.warmUp(gl);
       requestAnimationFrame(() =>
         requestAnimationFrame(() => {
           if (alive) setSceneReady();
@@ -88,6 +114,16 @@ export function Renderer() {
     } else if (wasVisible.current) {
       pass.reset();
       wasVisible.current = false;
+    }
+
+    // the shooting stars on the near half of their orbit pass in front of the portrait
+    if (starsLive.root) {
+      gl.autoClear = false;
+      gl.clearDepth();
+      camera.layers.set(NEAR_LAYER);
+      gl.render(starsLive.root, camera);
+      camera.layers.set(0);
+      gl.autoClear = true;
     }
 
     const s = stats.current;

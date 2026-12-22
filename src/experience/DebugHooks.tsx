@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Vector3 } from 'three';
 import { useApp } from '../lib/store';
-import { scrollToImmediate, scrollYFor, tl } from '../lib/timeline';
+import { scrollToImmediate, scrollYFor, STOPS, tl } from '../lib/timeline';
+import { starsLive } from './comets/live';
 import { getWorld } from './world/world';
 
 declare global {
@@ -11,9 +12,11 @@ declare global {
       state: () => ReturnType<typeof useApp.getState>;
       tl: typeof tl;
       camera: () => number[];
+      /** Per shooting star: screen x and y (-1 to 1), distance, 1 if in front of the portrait. */
+      shootingStars: () => number[][];
       scrollTo: (y: number) => void;
-      /** Scrolls to where the timeline reaches progress `q` (0 to 1). */
-      scrollToProgress: (q: number) => void;
+      /** Scrolls this many screens into the story, or to one of its stops. */
+      scrollToStory: (at: number | keyof typeof STOPS) => void;
       /** Screen position (CSS px) of an island's landmark, for automated tests. */
       project: (id: string) => { x: number; y: number } | null;
     };
@@ -29,8 +32,10 @@ export function DebugHooks() {
       state: useApp.getState,
       tl,
       camera: () => camera.position.toArray(),
+      shootingStars: () => starsLive.heads.map((s) => [...s]),
       scrollTo: scrollToImmediate,
-      scrollToProgress: (q) => scrollToImmediate(scrollYFor(q)),
+      scrollToStory: (at) =>
+        scrollToImmediate(scrollYFor(typeof at === 'number' ? at : STOPS[at] + 0.05)),
       project: (id) => {
         const b = getWorld().islands.find((i) => i.content.id === id);
         if (!b) return null;

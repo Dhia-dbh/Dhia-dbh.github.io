@@ -1,6 +1,6 @@
 import { islands } from '../content/site';
 import { useApp } from '../lib/store';
-import { scrollToTop } from '../lib/timeline';
+import { openIsland, scrollToTop } from '../lib/timeline';
 
 /**
  * Bottom navbar: one item per island plus Overview. Hidden (and inert) once the camera has
@@ -14,11 +14,6 @@ export function Navbar() {
   const pending = useApp((s) => s.pendingFocus);
   const active = mode === 'focused' ? focusedId : (pending ?? 'overview');
 
-  const openIsland = (id: string) => {
-    const s = useApp.getState();
-    s.requestFocus(id);
-    if (s.mode === 'scroll') scrollToTop();
-  };
   const openOverview = () => {
     const s = useApp.getState();
     if (s.mode === 'scroll') scrollToTop();

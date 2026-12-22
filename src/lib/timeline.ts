@@ -12,19 +12,31 @@ gsap.registerPlugin(ScrollTrigger);
  * live in a plain mutable object rather than React state.
  */
 export const tl = {
-  /** Raw scroll progress through the track, 0 to 1. Drives the camera path. */
-  progress: 0,
+  /** Screens (viewport heights) scrolled through the story. Drives the camera. */
+  at: 0,
   /** Day (0) to night (1). */
   night: 0,
-  /** Portrait section opacity, 0 to 1. */
+  /** Way from the clouds to the project demos, 0 to 1. */
+  orbit: 0,
+  /** Way from the demos up to the portrait, 0 to 1. */
+  rise: 0,
+  /** How far the portrait and name have come in, 0 to 1. */
   portrait: 0,
 };
 
-const SCROLL_MODE_EPSILON = 0.002;
-/** Reduced motion: the timeline jumps between two states instead of animating. */
+/** Places to stop at, in screens. */
+export const STOPS = { map: 0, demos: T.orbit[1], portrait: T.rise[1] };
+export const TRACK_HEIGHT = `${(T.end + 1) * 100}vh`;
+
+const SCROLL_MODE_EPSILON = 0.01;
+/** Reduced motion: the story jumps from stop to stop, this far into the way between them. */
 const REDUCED_CUT_AT = 0.45;
-/** Share of the track scroll that plays the timeline. The rest is the portrait hold. */
-const ACTIVE = (T.trackLength - 1) / (T.trackLength - 1 + T.portraitHold);
+const REDUCED_CUTS = {
+  demos: STOPS.demos * REDUCED_CUT_AT,
+  portrait: T.rise[0] + (T.rise[1] - T.rise[0]) * REDUCED_CUT_AT,
+};
+const nearestStop = (at: number) =>
+  at < REDUCED_CUTS.demos ? STOPS.map : at < REDUCED_CUTS.portrait ? STOPS.demos : STOPS.portrait;
 
 let lenis: Lenis | null = null;
 
@@ -38,16 +50,34 @@ export function scrollToTop(onDone?: () => void) {
   }
 }
 
+/** Opens an island from anywhere on the page: back up to the map first if needed. */
+export function openIsland(id: string) {
+  const s = useApp.getState();
+  s.requestFocus(id);
+  if (s.mode === 'scroll') scrollToTop();
+}
+
 /** Jumps without smoothing (used by automated checks). */
 export function scrollToImmediate(y: number) {
   if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
   else window.scrollTo(0, y);
 }
 
-/** Scroll position where the timeline reaches progress `q` (used by automated checks). */
-export function scrollYFor(q: number) {
+/** Scroll position (px) that is this many screens into the story. */
+export function scrollYFor(at: number) {
   const track = document.querySelector<HTMLElement>('.track');
-  return track ? Math.round(q * ACTIVE * (track.offsetHeight - window.innerHeight)) : 0;
+  return track ? Math.round((at / T.end) * (track.offsetHeight - window.innerHeight)) : 0;
+}
+
+/** Plays the story up to the project demos. */
+export function scrollToDemos() {
+  // a little past the end of the climb, so the carousel is settled
+  const y = scrollYFor(STOPS.demos + 0.08);
+  if (lenis && !useApp.getState().reducedMotion) {
+    lenis.scrollTo(y, { duration: 4, easing: (t) => (1 - Math.cos(Math.PI * t)) / 2 });
+  } else {
+    window.scrollTo({ top: y, behavior: 'auto' });
+  }
 }
 
 export function scrollToElement(el: HTMLElement) {
@@ -75,37 +105,39 @@ export function useScrollTimeline(trackRef: RefObject<HTMLElement | null>) {
       gsap.ticker.lagSmoothing(0);
     }
 
+    // One second of this timeline is one screen of scrolling.
     const master = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+    const over = ([from, to]: number[]) => ({ duration: to - from });
     master
-      .to(tl, { night: 1, duration: T.nightEnd - T.nightStart, ease: 'sine.inOut' }, T.nightStart)
-      .to(
-        tl,
-        { portrait: 1, duration: T.portraitEnd - T.portraitStart, ease: 'power2.out' },
-        T.portraitStart,
-      )
+      .to(tl, { night: 1, ease: 'sine.inOut', ...over(T.night) }, T.night[0])
+      .to(tl, { orbit: 1, ...over(T.orbit) }, T.orbit[0])
+      .to(tl, { rise: 1, ...over(T.rise) }, T.rise[0])
+      .to(tl, { portrait: 1, ease: 'power2.out', ...over(T.portrait) }, T.portrait[0])
       .fromTo(
         '[data-fade="map"]',
         { autoAlpha: 1 },
-        { autoAlpha: 0, duration: T.chromeFadeEnd - T.chromeFadeStart },
-        T.chromeFadeStart,
+        { autoAlpha: 0, ...over(T.mapFade) },
+        T.mapFade[0],
       )
       .fromTo(
         '[data-fade="portrait"]',
-        { autoAlpha: 0, y: 14 },
-        { autoAlpha: 1, y: 0, duration: T.portraitEnd - T.portraitStart, ease: 'power2.out' },
-        T.portraitStart + 0.03,
+        { autoAlpha: 0, y: -14 },
+        { autoAlpha: 1, y: 0, ease: 'power2.out', ...over(T.portrait) },
+        T.portrait[0] + 0.1,
       )
-      .set({}, {}, 1);
+      .set({}, {}, T.end);
 
-    let lastQ = -1;
+    let last = -1;
     const apply = (p: number) => {
-      const a = Math.min(1, p / ACTIVE);
-      const q = reduced ? (a < REDUCED_CUT_AT ? 0 : 1) : a;
-      if (reduced && lastQ !== -1 && q !== lastQ) store().flashCut();
-      lastQ = q;
-      tl.progress = q;
-      master.progress(q);
-      store().setScrollMode(q > SCROLL_MODE_EPSILON);
+      const at = reduced ? nearestStop(p * T.end) : p * T.end;
+      if (reduced && last !== -1 && at !== last) store().flashCut();
+      last = at;
+      tl.at = at;
+      // reduced motion: the corner texts finish a moment after the stop itself
+      master.time(reduced && at === STOPS.portrait ? T.end : at);
+      store().setScrollMode(at > SCROLL_MODE_EPSILON);
+      if (at > T.night[1]) store().setOrbitNear();
+      store().setOrbitOpen(tl.orbit > T.orbitOpen && tl.rise < T.orbitClose);
     };
 
     const st = ScrollTrigger.create({

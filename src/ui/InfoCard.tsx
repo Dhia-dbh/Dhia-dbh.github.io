@@ -1,5 +1,6 @@
 import { islands } from '../content/site';
 import { useApp } from '../lib/store';
+import { scrollToDemos } from '../lib/timeline';
 import { IconChevron } from './icons';
 import { IslandContent } from './IslandContent';
 import { returnFocusFromCard } from './useEscapeToOverview';
@@ -34,7 +35,7 @@ export function InfoCard() {
         aria-labelledby="island-card-title"
         data-lenis-prevent
       >
-        <IslandContent island={island} titleId="island-card-title" />
+        <IslandContent island={island} titleId="island-card-title" onDemos={scrollToDemos} />
 
         <div className="card__actions">
           <button

@@ -69,6 +69,22 @@ export function IconChevron({ dir, size = 16 }: IconProps & { dir: 'left' | 'rig
   );
 }
 
+export function IconPlay(p: IconProps) {
+  return (
+    <Stroke {...p}>
+      <path d="M5 3.2v9.6L12.8 8 5 3.2Z" fill="currentColor" />
+    </Stroke>
+  );
+}
+
+export function IconPause(p: IconProps) {
+  return (
+    <Stroke {...p}>
+      <path d="M5.5 3.5v9M10.5 3.5v9" strokeWidth="2.6" />
+    </Stroke>
+  );
+}
+
 export function IconGitHub({ size = 16, className }: IconProps) {
   return (
     <svg

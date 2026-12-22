@@ -1,5 +1,5 @@
 import { Color, Vector3 } from 'three';
-import { celestial, palettes, windowGlow, type Palette } from '../../config/theme';
+import { celestial, palettes, space, windowGlow, type Palette } from '../../config/theme';
 import { smoothstep } from '../../lib/random';
 
 /**
@@ -82,8 +82,12 @@ function mixColor(target: Color, a: Palette, b: Palette, key: ColorKey, t: numbe
   return target.lerpColors(col(a[key]), col(b[key]), t);
 }
 
-/** Evaluates the day/dusk/night palette at `night` (0 to 1) and writes shared uniforms. */
-export function updateAtmosphere(night: number): AtmosphereState {
+/**
+ * Evaluates the day/dusk/night palette at `night` (0 to 1) and writes shared uniforms.
+ * `orbit` (0 to 1) then takes the night sky out into space, and `rise` (0 to 1) on to the
+ * open sky behind the portrait.
+ */
+export function updateAtmosphere(night: number, orbit = 0, rise = 0): AtmosphereState {
   const first = night < 0.5;
   const a = first ? palettes.day : palettes.dusk;
   const b = first ? palettes.dusk : palettes.night;
@@ -107,6 +111,15 @@ export function updateAtmosphere(night: number): AtmosphereState {
   s.uMoonOpacity.value = num('moonOpacity');
   mixColor(s.uWindowDay.value, a, b, 'windowColor', t);
   s.uWindowLights.value = num('windowLights');
+
+  if (orbit > 0) {
+    // a little of the night's blue comes back behind the portrait, so it stands out
+    const deep = orbit * (1 - 0.75 * smoothstep(0.1, 0.85, rise));
+    s.uSkyTop.value.lerp(col(space.skyTop), deep);
+    s.uSkyHorizon.value.lerp(col(space.skyHorizon), deep);
+    // the moon stays behind, the project sun takes its place
+    s.uMoonOpacity.value *= Math.max(0, 1 - orbit * 1.8);
+  }
 
   // Sun path: day -> dusk -> below the horizon. The moon becomes the key light at night.
   if (first) s.uSunDir.value.lerpVectors(sunDay, sunDusk, t).normalize();

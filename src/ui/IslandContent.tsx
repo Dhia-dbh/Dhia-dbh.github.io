@@ -1,12 +1,21 @@
 import type { Island } from '../content/site';
-import { BrandIcon, ExternalLink, IconLinkedIn } from './icons';
+import { BrandIcon, ExternalLink, IconLinkedIn, IconPlay } from './icons';
 import { Slideshow } from './Slideshow';
 
 /**
  * The body of an island: dates, title, summary, slideshow, bullets, tags and links. Shared by
  * the desktop info card and the phone page so both always show the same content.
  */
-export function IslandContent({ island, titleId }: { island: Island; titleId: string }) {
+export function IslandContent({
+  island,
+  titleId,
+  onDemos,
+}: {
+  island: Island;
+  titleId: string;
+  /** Goes to the project demos. Without it the button links to them on the same page. */
+  onDemos?: () => void;
+}) {
   const where = [island.org, island.location].filter(Boolean).join(', ');
   return (
     <>
@@ -25,6 +34,19 @@ export function IslandContent({ island, titleId }: { island: Island; titleId: st
       <p className="card__hook">{island.hook}</p>
       {where && <p className="card__org">{where}</p>}
       <p className="card__summary">{island.summary}</p>
+
+      {island.demosLink &&
+        (onDemos ? (
+          <button type="button" className="btn card__demos" onClick={onDemos}>
+            <IconPlay size={13} />
+            {island.demosLink}
+          </button>
+        ) : (
+          <a className="btn card__demos" href="#stop-demos">
+            <IconPlay size={13} />
+            {island.demosLink}
+          </a>
+        ))}
 
       <Slideshow key={island.id} slides={island.gallery ?? []} label={island.mapLabel} />
 

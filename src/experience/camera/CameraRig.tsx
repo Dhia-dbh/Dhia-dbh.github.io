@@ -2,13 +2,15 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CameraControls, CameraControlsImpl } from '@react-three/drei';
 import { Box3, Vector3 } from 'three';
-import { camera as CAM, clouds, phone as PHONE } from '../../config/theme';
+import { camera as CAM, clouds, phone as PHONE, timeline } from '../../config/theme';
 import { isPhone } from '../../lib/device';
 import { useApp } from '../../lib/store';
 import { tl } from '../../lib/timeline';
 import { getWorld } from '../world/world';
 import { islands } from '../../content/site';
 import {
+  demosPosition,
+  demosTarget,
   focusPose,
   overviewPosition,
   overviewTarget,
@@ -38,7 +40,8 @@ const BLEND_SECONDS = 1.1;
  * Camera state machine on top of camera-controls.
  *  overview: limited drag orbit, no zoom (the wheel always scrolls the page)
  *  focused:  smooth setLookAt transition to the island's preset view, input disabled
- *  scroll:   the scroll timeline drives the camera along the flight spline
+ *  scroll:   the scroll timeline drives the camera along the flight path
+ *  demos:    phone map only, flies up to the project planets while night falls
  * On the phone map there is no scroll mode. The overview is framed for the tall screen and
  * takes one-finger pan and pinch zoom (no rotation, bounded to the map) instead of orbit.
  */
@@ -145,15 +148,20 @@ export function CameraRig() {
     const go = (pos: Vector3, target: Vector3) => {
       if (reduced) {
         // A quick fade hides an instant cut instead of a camera flight.
-        useApp
-          .getState()
-          .flashCut(() => c.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, false));
+        useApp.getState().flashCut(() => {
+          c.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, false);
+          if (phone) tl.night = tl.orbit = useApp.getState().mode === 'demos' ? 1 : 0;
+        });
         return Promise.resolve();
       }
       return c.setLookAt(pos.x, pos.y, pos.z, target.x, target.y, target.z, true);
     };
 
-    if (mode === 'focused' && focusedId) {
+    if (mode === 'demos') {
+      c.enabled = false;
+      freeLimits();
+      go(demosPosition, demosTarget);
+    } else if (mode === 'focused' && focusedId) {
       const b = getWorld().islands.find((i) => i.content.id === focusedId);
       if (!b) return;
       c.enabled = false;
@@ -193,7 +201,7 @@ export function CameraRig() {
     const c = ref.current;
     if (!c) return;
     if (mode === 'scroll') {
-      pathPose(tl.progress, tmp.pathPos, tmp.pathTarget);
+      pathPose(tl.at, tmp.pathPos, tmp.pathTarget);
       if (tmp.blend < 1) {
         tmp.blend = Math.min(1, tmp.blend + dt / BLEND_SECONDS);
         const k = tmp.blend * tmp.blend * (3 - 2 * tmp.blend);
@@ -205,6 +213,16 @@ export function CameraRig() {
       }
       c.setLookAt(tmp.pos.x, tmp.pos.y, tmp.pos.z, tmp.target.x, tmp.target.y, tmp.target.z, false);
       c.update(0); // apply now, not next frame
+    }
+    if (phone) {
+      // No scroll story here: night falls and lifts with the flight to the demos and back.
+      const up = mode === 'demos';
+      if (!reduced) {
+        const step = dt / PHONE.demosSeconds;
+        tl.orbit = Math.min(1, Math.max(0, tl.orbit + (up ? step : -step)));
+        tl.night = tl.orbit;
+      }
+      useApp.getState().setOrbitOpen(up && tl.orbit > timeline.orbitOpen);
     }
     c.getPosition(tmp.pos);
     useApp.getState().setInClouds(tmp.pos.y > clouds.bottom - 8);

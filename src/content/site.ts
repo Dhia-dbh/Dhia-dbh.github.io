@@ -67,6 +67,8 @@ export interface Island {
   gallery?: Slide[];
   /** URL of a LinkedIn post about this part of the story, shown top right. Hidden when empty. */
   linkedinPost?: string;
+  /** Shows a button to the project demos (see `projects` below). */
+  demosLink?: string;
   /** Flag on the landmark's flagpole. */
   flag?: 'tn' | 'de';
   /** Image on the landmark's signboard (path in public/). */
@@ -79,12 +81,44 @@ export interface Island {
   camera: CameraView;
 }
 
+/**
+ * One project of the demos carousel: a planet with a preview window. Prepare the files with
+ * scripts/project-clip.sh, which writes public/projects/<id>.mp4 and <id>.jpg.
+ */
+export interface Project {
+  id: string;
+  /** Label in the carousel's picker, keep it short. */
+  navLabel: string;
+  title: string;
+  /** What it is and what it is built with. */
+  meta: string;
+  /** One or two short lines. `\n` starts a new line. */
+  description: string;
+  /** 'video' plays the clip (muted, looped, 10 s at most), 'image' shows the still. */
+  preview: 'video' | 'image';
+  video?: string;
+  /** The still: shown when `preview` is 'image', and before the clip plays. */
+  image: string;
+  /** Describes the still or the clip for screen readers. */
+  alt: string;
+  /** Where people can use it: the live site, or the download when there is none. */
+  live: Link;
+  repo: string;
+  planet: Planet;
+}
+
+/** The project's planet or 3D logo. 'rocky' is a plain planet that takes any color. */
+export type Planet =
+  { kind: 'tomato' } | { kind: 'ko' } | { kind: 'gnome' } | { kind: 'rocky'; color: string };
+
 export const profile = {
   name: 'Dhia Ben Hamouda',
   /** Split used by the large name behind the portrait. */
   nameLines: ['Dhia', 'Ben Hamouda'],
   role: 'Software Engineer',
   focus: 'full-stack products and applied AI',
+  /** Words of the shooting stars around the portrait, in the order they follow each other. */
+  steps: ['Research', 'Build', 'Deploy'],
   /** Bottom-left of the portrait section. */
   tagline:
     'I design, build and ship software, from the first idea to the app people use every day.',
@@ -248,6 +282,7 @@ export const islands: Island[] = [
         caption: 'Pomdora, live on Vercel',
       },
     ],
+    demosLink: 'Watch the demos',
     landmark: 'servers',
     seed: 67,
     position: [-38, -30],
@@ -501,6 +536,61 @@ export const islands: Island[] = [
     position: [48, 8],
     radius: 11,
     camera: { azimuth: 6, elevation: 26, distance: 44 },
+  },
+];
+
+/** Heading and navbar label of the carousel. */
+export const demos = { title: 'Project demos', navLabel: 'Demos' };
+
+/** The carousel's projects, in order. The first one opens it. */
+export const projects: Project[] = [
+  {
+    id: 'pomdora',
+    navLabel: 'Pomdora',
+    title: 'Pomdora',
+    meta: 'Web app, Svelte and Supabase',
+    description: 'A focus buddy with a twist\nAdaptive session time to match your energy levels.',
+    preview: 'video',
+    video: 'projects/pomdora.mp4',
+    image: 'projects/pomdora.jpg',
+    alt: 'Pomdora: the tomato companion chases the cursor and bites it, gets thrown in the air and floats down on a parachute, while a focus session starts and its timer counts up',
+    live: { label: 'Visit live app', href: 'https://pomdora.vercel.app' },
+    repo: 'https://github.com/Dhia-dbh/pomdora',
+    planet: { kind: 'tomato' },
+  },
+  {
+    id: 'twinko',
+    navLabel: 'TwinKO',
+    title: 'TwinKO',
+    meta: 'Android and desktop app, Flutter and ONNX Runtime',
+    description:
+      'Free up space on your phone or in old backups\nFinds the lookalike photos, you keep the best.',
+    preview: 'video',
+    video: 'projects/twinko.mp4',
+    image: 'projects/twinko.jpg',
+    alt: 'TwinKO: 30 photos are scanned, 8 groups of look-alikes are found, and one tap keeps the best photo of a group',
+    // starts with the tour, https://twinko.vercel.app/#try opens its demo directly
+    live: { label: 'Visit live site', href: 'https://twinko.vercel.app' },
+    repo: 'https://github.com/Dhia-dbh/twinko',
+    planet: { kind: 'ko' },
+  },
+  {
+    id: 'session-tracker',
+    navLabel: 'Session tracker',
+    title: 'AI Session Tracking System',
+    meta: 'GNOME extension, JavaScript',
+    description:
+      'Get more done with multiple AI sessions across providers. See at a glance which one needs you.',
+    preview: 'video',
+    video: 'projects/session-tracker.mp4',
+    image: 'projects/session-tracker.jpg',
+    alt: 'The GNOME top bar: the menu lists each account and its limits, a light blinks red when a session asks for permission, then turns green',
+    live: {
+      label: 'Get the extension',
+      href: 'https://github.com/Dhia-dbh/gnome-claude-codex-sessions/releases/latest',
+    },
+    repo: 'https://github.com/Dhia-dbh/gnome-claude-codex-sessions',
+    planet: { kind: 'gnome' },
   },
 ];
 

@@ -1,42 +1,59 @@
-import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three';
-import { camera as CAM, cameraPath, overviewView, phone } from '../../config/theme';
+import { PerspectiveCamera, Vector3 } from 'three';
+import {
+  camera as CAM,
+  cameraPath,
+  orbitView,
+  overviewView,
+  phone,
+  timeline,
+} from '../../config/theme';
 import { islands, type Island } from '../../content/site';
-import { smoothstep } from '../../lib/random';
-
-const positions = new CatmullRomCurve3(
-  cameraPath.map((k) => new Vector3(...k.position)),
-  false,
-  'centripetal',
-);
-const targets = new CatmullRomCurve3(
-  cameraPath.map((k) => new Vector3(...k.target)),
-  false,
-  'centripetal',
-);
+import { monotoneCurve } from '../../lib/curve';
 
 export const overviewPosition = new Vector3(...overviewView.position);
 export const overviewTarget = new Vector3(...overviewView.target);
+/** The target only sets the direction, so it stays this far ahead all the way up. */
+const REACH = overviewPosition.distanceTo(overviewTarget);
 
-/**
- * Camera pose along the scroll flight. Keys are spaced in scroll progress (`at`), each key
- * maps to an evenly spaced spline parameter, and every segment eases in and out a little.
- */
-export function pathPose(progress: number, outPos: Vector3, outTarget: Vector3) {
-  const keys = cameraPath;
-  const n = keys.length - 1;
-  if (progress <= keys[0].at) {
-    outPos.copy(overviewPosition);
-    outTarget.copy(overviewTarget);
-    return;
-  }
-  let i = 0;
-  while (i < n - 1 && progress > keys[i + 1].at) i++;
-  const local = Math.min(1, (progress - keys[i].at) / (keys[i + 1].at - keys[i].at));
-  const eased = local * 0.5 + smoothstep(0, 1, local) * 0.5;
-  const u = (i + eased) / n;
-  positions.getPoint(u, outPos);
-  targets.getPoint(u, outTarget);
+const { asin, cos, sin, PI } = Math;
+const start = {
+  at: timeline.mapEnd,
+  y: overviewPosition.y,
+  z: overviewPosition.z,
+  pitch: (asin((overviewTarget.y - overviewPosition.y) / REACH) * 180) / PI,
+};
+const keys = [start, ...cameraPath];
+const ats = keys.map((k) => k.at);
+const flight = {
+  y: monotoneCurve(
+    ats,
+    keys.map((k) => k.y),
+  ),
+  z: monotoneCurve(
+    ats,
+    keys.map((k) => k.z),
+  ),
+  pitch: monotoneCurve(
+    ats,
+    keys.map((k) => k.pitch),
+  ),
+};
+
+const placeTarget = (pitch: number, pos: Vector3, outTarget: Vector3) => {
+  const a = (pitch * PI) / 180;
+  outTarget.set(0, pos.y + sin(a) * REACH, pos.z - cos(a) * REACH);
+};
+
+/** Camera pose of the scroll flight, `at` screens down the page. */
+export function pathPose(at: number, outPos: Vector3, outTarget: Vector3) {
+  outPos.set(0, flight.y(at), flight.z(at));
+  placeTarget(flight.pitch(at), outPos, outTarget);
 }
+
+/** Camera pose in front of the project planets. */
+export const demosPosition = new Vector3(0, orbitView.y, orbitView.z);
+export const demosTarget = new Vector3();
+placeTarget(orbitView.pitch, demosPosition, demosTarget);
 
 /** Preset viewpoint for an island, shifted sideways so the island clears the info card. */
 export function focusPose(island: Island, top: number, outPos: Vector3, outTarget: Vector3) {

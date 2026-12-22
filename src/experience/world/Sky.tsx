@@ -63,7 +63,7 @@ const skyFragment = /* glsl */ `
   }
 `;
 
-const starVertex = /* glsl */ `
+export const starVertex = /* glsl */ `
   attribute float aSize;
   attribute float aPhase;
   uniform float uTime;
@@ -81,7 +81,7 @@ const starVertex = /* glsl */ `
   }
 `;
 
-const starFragment = /* glsl */ `
+export const starFragment = /* glsl */ `
   varying float vAlpha;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;

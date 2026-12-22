@@ -8,7 +8,7 @@
     {
       "name": "loader stayed at least 1.5 s",
       "ok": true,
-      "detail": "2652 ms"
+      "detail": "2679 ms"
     },
     {
       "name": "shortcut: CV download, LinkedIn and GitHub icons with external arrows",
@@ -96,6 +96,11 @@
       "detail": ""
     },
     {
+      "name": "no runtime errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "mid-dusk night value",
       "ok": true,
       "detail": "night=0.50"
@@ -141,12 +146,102 @@
       "detail": ""
     },
     {
+      "name": "the map does not download any demo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the demos stay closed and out of the tab order at the portrait",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "scrolling on climbs to the project demos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "one window per project",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "only the window in front plays, without sound",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Next shows every project and comes back to the first",
+      "ok": true,
+      "detail": "Pomdora, TwinKO, AI Session Tracking System"
+    },
+    {
+      "name": "the front window is centred",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "every project has a live and a GitHub button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "every clip lasts 10 s at most",
+      "ok": true,
+      "detail": "Pomdora 8.8s, TwinKO 9.4s, AI Session Tracking System 7.9s"
+    },
+    {
+      "name": "Previous goes back",
+      "ok": true,
+      "detail": "AI Session Tracking System"
+    },
+    {
+      "name": "the arrow keys turn the orbit",
+      "ok": true,
+      "detail": "Pomdora"
+    },
+    {
+      "name": "the picker opens a project directly",
+      "ok": true,
+      "detail": "TwinKO"
+    },
+    {
+      "name": "a click on a side window brings it forward",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dragging turns the orbit",
+      "ok": true,
+      "detail": "TwinKO"
+    },
+    {
+      "name": "the demo can be paused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the Products card flies to the demos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no runtime errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "reduced motion: camera cuts instead of flying",
       "ok": true,
       "detail": ""
     },
     {
       "name": "reduced motion: scroll jumps straight to the composed portrait",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion: the demos open and wait for a press on play",
       "ok": true,
       "detail": ""
     },
@@ -181,6 +276,31 @@
       "detail": ""
     },
     {
+      "name": "the phone map does not download any demo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone navbar flies to the demos",
+      "ok": true,
+      "detail": "Pomdora"
+    },
+    {
+      "name": "phone demos fit above the navbar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a swipe shows the next demo",
+      "ok": true,
+      "detail": "TwinKO"
+    },
+    {
+      "name": "back on the map it is day again",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "?lite shows the voyage page",
       "ok": true,
       "detail": ""
@@ -198,7 +318,12 @@
     {
       "name": "voyage page has no sideways scroll",
       "ok": true,
-      "detail": ""
+      "detail": "390 px"
+    },
+    {
+      "name": "the demos row plays the card in view, one at a time",
+      "ok": true,
+      "detail": "true,false,false then false,true,false"
     },
     {
       "name": "title, meta description and Open Graph present without JS",
@@ -209,39 +334,44 @@
       "name": "all island content present as static DOM text",
       "ok": true,
       "detail": "7 articles"
+    },
+    {
+      "name": "the project demos are in the static text and in llms.txt",
+      "ok": true,
+      "detail": ""
     }
   ],
   "metrics": {
-    "loaderMs": 2652,
-    "firstLoadTransferKB": 812,
+    "loaderMs": 2679,
+    "firstLoadTransferKB": 820,
     "fpsOverview": {
-      "fps": 60.04261088505765,
+      "fps": 59.99612928185205,
       "calls": 35,
       "triangles": 52212,
-      "frames": 324,
+      "frames": 326,
       "strokes": 0
     },
     "fpsClouds": {
-      "fps": 60.07751937984496,
+      "fps": 59.988002399341354,
       "calls": 7,
       "triangles": 30824,
-      "frames": 2885,
+      "frames": 755,
       "strokes": 0
     },
     "fpsPortrait": {
-      "fps": 60,
+      "fps": 60.007742934399126,
       "calls": 10,
       "triangles": 30830,
-      "frames": 3433,
-      "strokes": 42
+      "frames": 1303,
+      "strokes": 41
     },
     "desktopRequests": [
       "/?debug",
-      "/assets/index-C-1lJHBe.js",
-      "/assets/index-BOcFKB2n.css",
+      "/assets/index-ChQaROLL.js",
+      "/assets/index-BORy6NNu.css",
       "/assets/instrument-sans-latin-wght-normal-BbzFLZTg.woff2",
-      "/assets/Experience-DCsve-bF.js",
-      "/assets/MapChrome-CMiiSxcH.js",
+      "/assets/Experience-BSUSdJ9y.js",
+      "/assets/DemosCarousel-BqaniNBn.js",
       "/assets/big-shoulders-display-latin-900-normal-CW8trzgu.woff2",
       "/assets/instrument-sans-latin-wght-italic-BlcgWI5J.woff2",
       "/assets/big-shoulders-display-latin-800-normal-DDUD9Xuh.woff2",
@@ -249,25 +379,19 @@
       "/textures/cloud.png",
       "/portrait/portrait-a.webp",
       "/portrait/portrait-b.webp",
-      "/islands/education/graduation.jpg",
-      "/islands/education/graduation-friends.jpg",
-      "/islands/eeg/competition.jpg",
-      "/islands/eeg/certificate.jpg",
-      "/islands/research/campus.jpg",
-      "/islands/research/lab.jpg",
-      "/islands/research/city.jpg",
-      "/islands/hackathons/ai-night-prize.jpg",
-      "/islands/hackathons/ai-night-pitch.jpg",
-      "/islands/hackathons/ai-wave-prize.jpg",
-      "/islands/hackathons/ai-wave-group.jpg",
-      "/islands/hackathons/ieeextreme-prize.jpg",
-      "/islands/hackathons/ieeextreme-team.jpg",
-      "/islands/products/session-tracker.jpg",
-      "/islands/products/twinko.jpg",
-      "/islands/products/twinko-phone.jpg",
-      "/islands/products/pomdora.jpg"
+      "/projects/pomdora.jpg",
+      "/projects/twinko.jpg",
+      "/projects/session-tracker.jpg",
+      "/projects/pomdora.mp4"
     ],
-    "phoneTransferKB": 950,
-    "phoneFps": 60.03098373371311
+    "fpsDemos": {
+      "fps": 60.00774293461548,
+      "calls": 21,
+      "triangles": 33896,
+      "frames": 1488,
+      "strokes": 0
+    },
+    "phoneTransferKB": 917,
+    "phoneFps": 60.01936108422072
   }
 }

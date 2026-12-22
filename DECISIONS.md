@@ -127,6 +127,66 @@ Choices made while building the prototype, with the reason for each. Anything ma
   `npm run preview` after changing an island or a landmark.
 - **Slideshows accept swipes** on touch screens.
 
+## Project demos: the solar system
+
+- **One more climb.** The page already goes from day to night and up through the clouds, so
+  the demos continue the same way: the sky darkens to space and each project is a planet
+  around a low-poly sun.
+- **The projects come before the name and photo** (Dhia's choice, December 2026), and the
+  camera only ever goes up. A first version flew back down to the cloud sea for the portrait,
+  which read as having skipped it. The planets sit just above the clouds, so they are in sight
+  as soon as the camera breaks through.
+- **Every stop is further out: sea, clouds, planets, open space.** Clouds and the moon were
+  behind the portrait before, which made no sense above a solar system. The Milky Way with the
+  islands as a constellation came next.
+- **Three shooting stars circle the portrait: Research, Build, Deploy** (Dhia's choice). They
+  share one orbit time, so they keep that order and never catch up. The orbits lean three ways.
+  The near half of an orbit, where a star is biggest, passes in front of the portrait, the far
+  half behind it and the name, which is what gives the picture depth (Dhia's idea). So the
+  scene is drawn, then the portrait, then a layer with everything on a near half. A star
+  changes layers at the ends of its orbit, a tail is cut there. In front the word hangs under
+  its star, so it crosses the chest and never the face.
+- **TwinKO and the session tracker have 3D logos, not planets**: Ko's face from the logo file
+  and GNOME's foot from the logo's SVG outlines, both solid with rounded edges. Ko has a face
+  on both sides. In front they turn all the way round, at the sides they wait facing forward,
+  so a logo always arrives face first.
+- **One curve for the whole flight.** Height, distance and pitch are monotone cubic curves over
+  the scroll position (`lib/curve.ts`), so the speed never jumps and nothing overshoots. The
+  spline before it eased in and out at every key, which made the climb pulse. The story takes
+  5.9 screens of scrolling instead of 10.
+- **The whole scene is drawn once behind the loader,** hidden parts too. Before, the planets
+  and the portrait went to the graphics card when they first appeared, which cost a visible
+  stutter in the middle of the climb.
+- **Every planet says something about its project.** Pomdora is a tomato with a focus timer
+  as its ring (8 of 12 blocks done). TwinKO is its own logo. The session tracker is GNOME's
+  foot with three lights around it, one blinks because a session needs you.
+- **The previews are HTML windows, not textures.** They hang under their planets, moved every
+  frame from the planets' screen position. Text stays sharp, links and the video are real
+  elements, and the browser decodes the video. The planet in front covers the sun, so the
+  eclipse lights the middle of the screen, where the open window is.
+- **The layout is solved from the window.** `lib/orbit.ts` first fits the window to the
+  screen, then derives the orbit that puts the planets above the windows. It works for any
+  number of projects.
+- **Buttons, arrow keys, drag or swipe, the picker, or a click on a side window** turn the
+  orbit, always the short way round. It never turns by itself: a demo should not leave while
+  someone watches it.
+- **Only the window in front plays.** Clips are muted, last 10 seconds at most and have a
+  pause button. Nothing of the demos downloads on the map: pictures load once the visitor
+  is through the clouds, a clip when it plays. With reduced motion the still stays until the
+  visitor presses play.
+- **On the phone map** the demos are a navbar item between the islands and Contact. The
+  camera flies up while night falls, and comes back down to daylight. The page without WebGL
+  shows the same windows in a row to swipe, under a picture of the solar system.
+- **The Products card links to them** ("Watch the demos"), so nobody has to find them by
+  scrolling.
+- **confirm: the GNOME extension links to its latest GitHub release** instead of a live
+  version. It had no public page in December 2026.
+- **The clips:** Pomdora is recorded from the live app with a demo balance of 140 coins: the
+  companion eats the cursor, gets thrown, comes down on its parachute, and the timer counts
+  up. TwinKO is recorded from the demo on its live site, with that site's sample photos, in a
+  window tall enough for the whole panel and its buttons. Still moments are cut out of both. The session tracker clip is a part of its existing demo video, with
+  made-up accounts.
+
 ## Message form
 
 - **The contact page has a message form instead of Selected work.** GitHub Pages has no
@@ -169,11 +229,11 @@ Choices made while building the prototype, with the reason for each. Anything ma
 
 - **One GSAP timeline** drives the night ramp, the portrait fade and the DOM overlays. It is
   scrubbed from ScrollTrigger progress, so scrolling up reverses everything.
-- **Camera path keyed in progress units** (`cameraPath` in `theme.ts`) and read directly from
-  scroll progress each frame, on Catmull-Rom splines for position and target.
-- **The camera starts pulling back at 0.10, not 0.40.** The overview looks down at the sea,
+- **Camera path keyed in screens of scrolling** (`cameraPath` in `theme.ts`) and read directly
+  from the scroll position each frame, on one smooth curve each for height, distance and pitch.
+- **The camera starts pulling back early.** The overview looks down at the sea,
   so the sunset and the first stars would never be on screen if the camera held still until
-  0.40. The pull-back keeps the islands in the lower half of the frame so their windows can
+  nightfall. The pull-back keeps the islands in the lower half of the frame so their windows can
   be seen lighting up. The climb starts at 0.45, the cloud base is crossed near 0.60 (navbar
   fades), the camera leaves the cloud tops near 0.78. Night still runs 0.10 to 0.50.
 - **Pinning uses `position: sticky`** on the stage inside a 600vh track rather than a
@@ -204,7 +264,8 @@ Choices made while building the prototype, with the reason for each. Anything ma
   glow, crescent moon and star opacity all need to follow the palette ramp.
 - **drei `Clouds`** with a locally generated sprite (the default texture is fetched from a
   CDN) and an unlit material tinted by the palette, so moonlit clouds stay lighter than the
-  night sky. Two groups: a dense bank on the flight path and a wide cloud sea for act 3.
+  night sky. Two groups: a dense bank on the flight path and the wide cloud sea it breaks out
+  of.
 - **No tone mapping** (`flat`), so palette hex values render as written.
 - **No shadows and no bloom.** Additive glow sprites fake bloom around lamps and beacons.
   This keeps the frame cheap and the bundle small.
@@ -244,7 +305,7 @@ Choices made while building the prototype, with the reason for each. Anything ma
   download all 17 on load.
 - **Reduced motion:** camera moves become 150 ms fade cuts, idle animation (water, trees,
   boats, birds, twinkle) freezes, the trail is off (portrait A only), Lenis is off and the
-  scroll timeline snaps between two states (day map, night portrait) at 45% with a fade.
+  scroll timeline snaps between its stops (day map, demos, night portrait) with a fade.
 
 ## Design
 

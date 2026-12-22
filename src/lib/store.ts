@@ -5,9 +5,10 @@ import { prefersReducedMotion } from './device';
  * Camera and UI state machine.
  *  overview: zoomed-out map, gentle drag orbit
  *  focused:  camera parked at one island, info card open
- *  scroll:   page scroll owns the camera (acts 2 and 3)
+ *  scroll:   page scroll owns the camera (acts 2 and 3, then the project demos)
+ *  demos:    phone map only, the camera is up in orbit at the project demos
  */
-export type Mode = 'overview' | 'focused' | 'scroll';
+export type Mode = 'overview' | 'focused' | 'scroll' | 'demos';
 
 interface AppState {
   mode: Mode;
@@ -26,6 +27,17 @@ interface AppState {
   /** Phone map: the contact sheet is open. Opening an island closes it. */
   contactOpen: boolean;
   setContactOpen: (v: boolean) => void;
+  /** The project demos are on screen and can be used. */
+  orbitOpen: boolean;
+  setOrbitOpen: (v: boolean) => void;
+  /** The visitor got close to the demos once, so their pictures may load. */
+  orbitNear: boolean;
+  setOrbitNear: () => void;
+  /** Slot of the orbit in front. Unbounded, so the orbit turns the short way round. */
+  orbitSlot: number;
+  setOrbitSlot: (slot: number) => void;
+  /** Phone map: fly up to the project demos. */
+  openDemos: () => void;
   /** Phone map: the island sheet is expanded (otherwise it peeks above the navbar). */
   sheetFull: boolean;
   setSheetFull: (v: boolean) => void;
@@ -53,6 +65,25 @@ export const useApp = create<AppState>((set, get) => ({
   cutOn: false,
   contactOpen: false,
   setContactOpen: (v) => set({ contactOpen: v }),
+  orbitOpen: false,
+  setOrbitOpen: (v) => {
+    if (get().orbitOpen !== v) set({ orbitOpen: v });
+  },
+  orbitNear: false,
+  setOrbitNear: () => {
+    if (!get().orbitNear) set({ orbitNear: true });
+  },
+  orbitSlot: 0,
+  setOrbitSlot: (slot) => set({ orbitSlot: slot }),
+  openDemos: () =>
+    set({
+      mode: 'demos',
+      focusedId: null,
+      hoveredId: null,
+      contactOpen: false,
+      sheetFull: false,
+      orbitNear: true,
+    }),
   sheetFull: false,
   setSheetFull: (v) => set({ sheetFull: v }),
   focus: (id) => {
@@ -71,7 +102,10 @@ export const useApp = create<AppState>((set, get) => ({
     }, 150);
   },
   toOverview: () => {
-    if (get().mode === 'focused') set({ mode: 'overview', focusedId: null, sheetFull: false });
+    const { mode } = get();
+    if (mode === 'focused' || mode === 'demos') {
+      set({ mode: 'overview', focusedId: null, sheetFull: false });
+    }
   },
   setHovered: (id) => {
     if (get().hoveredId !== id) set({ hoveredId: id });

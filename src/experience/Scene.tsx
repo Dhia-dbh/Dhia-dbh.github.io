@@ -2,6 +2,8 @@ import { isDebug } from '../lib/device';
 import { CameraRig } from './camera/CameraRig';
 import { Renderer } from './Renderer';
 import { DebugHooks } from './DebugHooks';
+import { ShootingStars } from './comets/ShootingStars';
+import { SolarSystem } from './orbit/SolarSystem';
 import { Atmosphere } from './world/Atmosphere';
 import { CloudLayer } from './world/CloudLayer';
 import { Islands } from './world/Islands';
@@ -22,6 +24,8 @@ export function Scene() {
       <Life />
       <CloudLayer />
       <CameraRig />
+      <SolarSystem />
+      <ShootingStars />
       <Renderer />
       {isDebug() && <DebugHooks />}
     </>

@@ -65,7 +65,7 @@ function IslandMesh({ b }: { b: BuiltIsland }) {
     // ignore the end of a drag-to-orbit gesture
     if (e.delta > 6) return;
     if (interactive) focus(id);
-    else if (tl.progress < timeline.holdEnd) {
+    else if (tl.at < timeline.mapEnd) {
       // the map is still on screen during the hold: go back to the top, then open it
       useApp.getState().requestFocus(id);
       scrollToTop();

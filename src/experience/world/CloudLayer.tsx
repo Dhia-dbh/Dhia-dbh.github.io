@@ -42,7 +42,7 @@ export function CloudLayer() {
     }));
     return [...sea, ...bank].map((p, i) => ({ ...p, key: i, seed: i + 1 }));
   }, []);
-  const limit = C.sea.count * C.sea.segments + C.bank.count * C.bank.segments;
+  const limit = [C.sea, C.bank].reduce((n, l) => n + l.count * l.segments, 0);
 
   useFrame(() => {
     if (!material.current) {

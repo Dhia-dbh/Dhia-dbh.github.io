@@ -563,6 +563,16 @@ button {
   border-color: rgb(255 197 107 / 0.4);
 }
 
+.card__demos {
+  margin-top: 14px;
+  border-color: rgb(255 197 107 / 0.35);
+}
+
+.card__demos:hover {
+  background: var(--lamp-soft);
+  border-color: rgb(255 197 107 / 0.6);
+}
+
 .slides {
   margin: 16px 0 0;
 }
@@ -713,7 +723,17 @@ button {
   flex: 1;
 }
 
-/* ---------- act 3 corner text ---------- */
+/* ---------- portrait ---------- */
+
+/* the stage ends in the color of the contact page below it */
+.stage__foot {
+  position: absolute;
+  /* a little taller than needed, it slides into place */
+  inset: auto 0 -16px;
+  height: calc(24% + 16px);
+  background: linear-gradient(to bottom, transparent 28%, var(--ink) 94%);
+  pointer-events: none;
+}
 
 .corner {
   position: absolute;
@@ -755,6 +775,231 @@ button {
 
 .cut[data-on='true'] {
   opacity: 1;
+}
+
+/* ---------- project demos: windows in orbit ---------- */
+
+/* Covers the stage once the climb is over. The windows are placed by SolarSystem.tsx, one
+   under each planet, and --win-* carry the size of the one in front (lib/orbit.ts). */
+.orbit {
+  position: absolute;
+  inset: 0;
+  /* its backdrops go behind the text but over the canvas */
+  isolation: isolate;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: pan-y;
+  transition: visibility 0s linear 420ms;
+}
+
+.orbit[data-open='true'] {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* on the way up to the portrait the text and buttons sink with the windows (SolarSystem.tsx) */
+:is(.orbit__arrow, .orbit__info) {
+  transform: translateY(var(--fall, 0));
+}
+
+.orbit__title {
+  position: absolute;
+  top: calc(var(--gutter) - 4px);
+  left: var(--gutter);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2.125rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.orbit__title,
+.orbit__controls,
+.orbit__play,
+.orbit__info,
+.orbit__nav {
+  opacity: 0;
+  transition: opacity 360ms var(--ease-out);
+}
+
+.orbit[data-open='true']
+  :is(.orbit__title, .orbit__controls, .orbit__play, .orbit__info, .orbit__nav) {
+  opacity: 1;
+  transition-delay: 260ms;
+}
+
+.orbit__window {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--win-w);
+  height: var(--win-h);
+  transform-origin: 0 0;
+  will-change: transform;
+  user-select: none;
+}
+
+/* the window unrolls from its planet */
+.orbit__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid rgb(233 238 245 / 0.22);
+  border-radius: 14px;
+  background: var(--ink-raised);
+  clip-path: inset(0 0 100% 0 round 14px);
+  transition: clip-path 420ms var(--ease-out);
+}
+
+.orbit[data-open='true'] .orbit__frame {
+  clip-path: inset(0 0 0 0 round 14px);
+  transition: clip-path 760ms var(--ease-out) 160ms;
+}
+
+.orbit[data-open='true'] .orbit__window[data-front='true'] .orbit__frame {
+  transition-delay: 0s;
+}
+
+.orbit__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: calc(var(--dim, 0) * 0.62);
+  pointer-events: none;
+}
+
+.orbit__frame :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.orbit__pick {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+  transition: border-color 160ms;
+}
+
+.orbit__pick:hover {
+  border-color: var(--lamp);
+}
+
+.orbit__arrow {
+  position: absolute;
+  top: calc(var(--win-top) + var(--win-h) / 2);
+  z-index: 30;
+  width: 48px;
+  height: 48px;
+  background: var(--panel-solid);
+  translate: -50% -50%;
+}
+
+.orbit__arrow:hover,
+.orbit__play:hover {
+  background: var(--ink-raised);
+  border-color: rgb(255 197 107 / 0.6);
+}
+
+.orbit__arrow--prev {
+  left: calc(50% - var(--win-w) / 2);
+}
+
+.orbit__arrow--next {
+  left: calc(50% + var(--win-w) / 2);
+}
+
+.orbit__play {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: rgb(12 22 48 / 0.82);
+}
+
+.project__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.project__meta {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--lamp);
+}
+
+.project__desc {
+  max-width: 34em;
+  margin: 8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  /* a description may start a new line of its own */
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
+.project__links {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.orbit__info {
+  position: absolute;
+  isolation: isolate;
+  top: calc(var(--win-top) + var(--win-h) + 20px);
+  left: 50%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 32px;
+  width: max(var(--win-w), min(720px, 100% - 2 * var(--gutter)));
+  translate: -50% 0;
+}
+
+/* the sky without its stars behind the text */
+.orbit__info::before {
+  content: '';
+  position: absolute;
+  inset: -28px -48px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(6 12 30 / 0.92) 55%, transparent);
+}
+
+.orbit__info .project__text {
+  animation: project-in 520ms var(--ease-out) both;
+}
+
+@keyframes project-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.orbit__info .project__links {
+  margin-top: 2px;
+}
+
+.orbit__nav {
+  position: absolute;
+  transform: translate(-50%, var(--fall, 0));
 }
 
 /* ---------- act 4: plain page ---------- */
@@ -1197,6 +1442,120 @@ html[data-experience='lite'] {
   padding: 7px 12px 7px 10px;
 }
 
+/* the project demos close the voyage: a sky with the planets, then a row of windows */
+.demos {
+  margin: 56px -16px 0;
+}
+
+.demos__sky {
+  position: relative;
+}
+
+.demos__sky img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: cover;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 70%, transparent);
+}
+
+.demos__title {
+  position: absolute;
+  left: 16px;
+  bottom: 6px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 10vw, 2.75rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* relative: holds the links' hidden "new tab" labels, which would widen the page otherwise */
+.demos__row {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 16px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.demos__row::-webkit-scrollbar {
+  display: none;
+}
+
+.demo {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: min(90%, 460px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel-solid);
+  scroll-snap-align: start;
+}
+
+.demo__media {
+  aspect-ratio: 16 / 9;
+  background: var(--ink-raised);
+}
+
+.demo__media :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demo__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 16px 18px;
+}
+
+.demo__body .project__name {
+  font-size: 1.875rem;
+}
+
+.demo__body .project__desc {
+  font-size: 0.875rem;
+}
+
+.demo__body .btn {
+  padding: 11px 12px;
+}
+
+@media (min-width: 600px) {
+  .demos__sky img {
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 18%, #000 70%, transparent),
+      linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+.demos__arrows {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px 0;
+}
+
+.demos__arrows .btn {
+  width: 44px;
+  height: 44px;
+}
+
 .lite__contact {
   margin-top: 56px;
   padding-top: 32px;
@@ -1336,8 +1695,20 @@ html[data-experience='phone'] .shortcut a {
   flex: 1;
   overflow-x: auto;
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
 }
 
 .navbar__track[data-fade-start='true'] {
@@ -1579,6 +1950,94 @@ html[data-experience='phone'] .sheet .card__actions {
 .card--contact .card__note {
   margin-top: 18px;
   font-size: 0.8125rem;
+}
+
+/* project demos on the phone map */
+html[data-experience='phone'] .map-title {
+  transition: opacity 300ms;
+}
+
+html[data-experience='phone'][data-mode='demos'] :is(.map-title, .map-hint) {
+  opacity: 0;
+}
+
+html[data-experience='phone'] .orbit__title {
+  top: 18px;
+  font-size: 1.625rem;
+}
+
+@media (max-width: 374px) {
+  html[data-experience='phone'] .orbit__title {
+    top: 20px;
+    font-size: 1.375rem;
+  }
+}
+
+html[data-experience='phone'] .orbit__nav {
+  display: none;
+}
+
+html[data-experience='phone'] .orbit__info {
+  top: calc(var(--win-top) + var(--win-h) + 16px);
+  bottom: calc(var(--phone-nav) + var(--safe-bottom) + 12px);
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  width: min(100% - 32px, 560px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* clear of the arrows on the right */
+html[data-experience='phone'] .project__name {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding-right: 104px;
+  font-size: 1.75rem;
+}
+
+html[data-experience='phone'] .orbit__info .btn {
+  padding-block: 11px;
+}
+
+html[data-experience='phone'] .orbit__play {
+  width: 44px;
+  height: 44px;
+}
+
+html[data-experience='phone'] .orbit__arrow {
+  top: calc(var(--win-top) + var(--win-h) + 16px);
+  left: auto;
+  width: 44px;
+  height: 44px;
+  translate: none;
+}
+
+html[data-experience='phone'] .orbit__arrow--next {
+  right: max(16px, 50% - 280px);
+}
+
+html[data-experience='phone'] .orbit__arrow--prev {
+  right: calc(max(16px, 50% - 280px) + 52px);
+}
+
+/* held sideways: the text beside the window */
+html[data-experience='phone'] .orbit[data-beside='true'] .orbit__info {
+  top: 68px;
+  right: 16px;
+  left: calc(var(--win-x) + var(--win-w) / 2 + 24px);
+  width: auto;
+  translate: none;
+}
+
+html[data-experience='phone'] .orbit[data-beside='true'] .orbit__arrow {
+  top: 68px;
+  right: 16px;
+}
+
+html[data-experience='phone'] .orbit[data-beside='true'] .orbit__arrow--prev {
+  right: 68px;
 }
 
 /* ---------- debug overlay ---------- */

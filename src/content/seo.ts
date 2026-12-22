@@ -8,7 +8,16 @@
  * Kept free of DOM APIs on purpose. `site` is always the absolute site URL with a trailing
  * slash, for example https://dhia-dbh.github.io/.
  */
-import { islands, profile, seo, type ContentBlock, type Island } from './site.ts';
+import {
+  demos,
+  islands,
+  profile,
+  projects,
+  seo,
+  type ContentBlock,
+  type Island,
+  type Project,
+} from './site.ts';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -45,6 +54,21 @@ function islandPhotos(i: Island): string {
   return `<h4>Photos</h4><ul>${items.join('')}</ul>`;
 }
 
+/** A description split over two lines, as running text. */
+const oneLine = (text: string) => text.replace(/\n/g, '. ');
+
+/** The clip and still as links, for the same reason as the photos. */
+function projectDemo(p: Project): string {
+  return `<h3>${esc(p.title)}</h3>
+<p>${esc(p.meta)}</p>
+<p>${esc(oneLine(p.description))}</p>
+<ul>
+<li>${link(p.live.href, p.live.label)}</li>
+<li>${link(p.repo, `${p.title} on GitHub`)}</li>
+<li>${link(p.video ?? p.image, 'Demo')}: ${esc(p.alt)}</li>
+</ul>`;
+}
+
 export function renderSeoContent(): string {
   const articles = islands
     .map(
@@ -68,6 +92,10 @@ ${islandPhotos(i)}
 <section aria-label="Portfolio">
 <h2>Portfolio</h2>
 ${articles}
+</section>
+<section aria-label="${esc(demos.title)}">
+<h2>${esc(demos.title)}</h2>
+${projects.map(projectDemo).join('\n')}
 </section>
 <section aria-label="Contact"><h2>Contact</h2><ul>
 <li><a tabindex="-1" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a></li>
@@ -174,6 +202,7 @@ function sitemapXml(site: string): string {
     seo.ogImage,
     seo.photo,
     ...islands.flatMap((i) => i.gallery ?? []).map((s) => s.src),
+    ...projects.map((p) => p.image),
   ];
   const documents = [
     profile.links.cv,
@@ -222,6 +251,17 @@ function llmsTxt(site: string): string {
       .join('\n')
       .trim();
   });
+  const demoSection = projects.map((p) =>
+    [
+      `### ${p.title}`,
+      '',
+      `${p.meta}. ${oneLine(p.description)}`,
+      '',
+      `- ${mdLink(p.live.label, p.live.href)}`,
+      `- ${mdLink('GitHub', p.repo)}`,
+      `- ${mdLink('Demo', p.video ?? p.image)}: ${p.alt}`,
+    ].join('\n'),
+  );
   return `# ${profile.name}
 
 > ${profile.role}, ${profile.focus}. ${profile.summary}
@@ -236,6 +276,10 @@ This file is a plain-text copy of ${site}, an interactive 3D portfolio. Everythi
 - Email: ${profile.email}
 
 ${sections.join('\n\n')}
+
+## ${demos.title}
+
+${demoSection.join('\n\n')}
 `;
 }
 

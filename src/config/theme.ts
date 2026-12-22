@@ -117,50 +117,57 @@ export const celestial = {
 export const windowGlow = '#ffc56b';
 
 /**
- * Scroll timeline. Progress runs from 0 (top of page) to 1 (portrait fully composed).
- * All values are fractions of the scroll before the portrait hold.
+ * Scroll story, in screens (viewport heights) scrolled from the top of the page. The camera
+ * only ever goes up: map, clouds, project demos, then the portrait and name.
  */
 export const timeline = {
-  /** Height of the scroll track in viewport heights (acts 1 to 3), without the hold. */
-  trackLength: 6,
-  /**
-   * Extra scroll after the portrait is composed, in viewport heights. The stage stays pinned
-   * while the visitor keeps scrolling, so they stop on the portrait and try the liquid trail.
-   */
-  portraitHold: 1.5,
-  holdEnd: 0.1,
-  nightStart: 0.1,
-  nightEnd: 0.5,
-  /** Portrait (act 3) fades in over this range, starting as the camera leaves the clouds. */
-  portraitStart: 0.72,
-  portraitEnd: 0.88,
+  /** The map holds still until here. */
+  mapEnd: 0.3,
   /** Map title and hints fade out over this range. */
-  chromeFadeStart: 0.1,
-  chromeFadeEnd: 0.3,
+  mapFade: [0.3, 0.95],
+  /** Night falls over this range. */
+  night: [0.35, 1.5],
+  /** The planets come closer over this range, starting inside the clouds. */
+  orbit: [2.15, 3.35],
+  /** Shares of the way there (and then of the rise past them) where the carousel can be used. */
+  orbitOpen: 0.74,
+  orbitClose: 0.32,
+  /** The camera leaves the demos behind and rises to the portrait. Before it, they hold. */
+  rise: [4.15, 5],
+  /** The portrait and name come in over this range. */
+  portrait: [4.4, 4.95],
+  /** End of the story: until here the portrait holds, so visitors can try the liquid trail. */
+  end: 5.9,
 };
 
 /**
- * Camera flight. `at` is timeline progress. Positions and targets are interpolated with a
- * Catmull-Rom spline. The first key must equal the overview view.
+ * Camera flight. `at` is in screens, like the timeline. The camera stays on the middle line
+ * of the map (x = 0): `y` is its height, `z` its distance and `pitch` how far it looks up, in
+ * degrees. Heights and pitches only go up, and two equal keys in a row are a hold.
  */
 export const overviewView = {
   position: [0, 72, 106] as Vec3,
   target: [0, 0, -1] as Vec3,
 };
 
-export const cameraPath: { at: number; position: Vec3; target: Vec3 }[] = [
-  { at: 0.1, position: overviewView.position, target: overviewView.target },
+/** In front of the project planets, just above the clouds. */
+export const orbitView = { y: 238, z: 26, pitch: 16 };
+
+export const cameraPath: { at: number; y: number; z: number; pitch: number }[] = [
   // pull back and lift the gaze: sunset on the horizon, islands in the lower half
-  { at: 0.28, position: [0, 62, 132], target: [0, 8, -40] },
+  { at: 0.95, y: 76, z: 130, pitch: -23 },
   // night has fallen, windows lit, the camera starts to climb
-  { at: 0.45, position: [0, 72, 150], target: [0, 18, -60] },
+  { at: 1.5, y: 90, z: 152, pitch: -17 },
   // just under the cloud base
-  { at: 0.58, position: [0, 118, 162], target: [0, 122, -60] },
+  { at: 1.98, y: 128, z: 160, pitch: 1 },
   // inside the clouds
-  { at: 0.68, position: [0, 166, 150], target: [0, 172, -80] },
-  // breaking out above the cloud sea
-  { at: 0.8, position: [0, 210, 135], target: [0, 222, -100] },
-  { at: 1.0, position: [0, 228, 126], target: [0, 246, -120] },
+  { at: 2.33, y: 168, z: 152, pitch: 11 },
+  // breaking out above the cloud sea, the planets ahead
+  { at: 2.68, y: 201, z: 122, pitch: 14 },
+  { at: timeline.orbit[1], ...orbitView },
+  { at: timeline.rise[0], ...orbitView },
+  // past the planets and out to the shooting stars, where the portrait stands
+  { at: timeline.rise[1], y: 350, z: 26, pitch: 32 },
 ];
 
 export const camera = {
@@ -192,6 +199,8 @@ export const phone = {
   clear: { top: 72, nav: 62, peek: 228 },
   /** Milliseconds the expanded sheet takes to shrink before the camera flies on. */
   collapseMs: 280,
+  /** Seconds for night to fall on the flight up to the project demos. */
+  demosSeconds: 1.9,
   /** Closest pinch zoom, as a share of the overview distance. */
   minZoom: 0.3,
 };
@@ -203,7 +212,7 @@ export const clouds = {
   opacity: 0.88,
   /** Puffs closer than this to the camera fade out instead of clipping through the lens. */
   fade: 26,
-  /** Wide, thin layer seen from above in act 3. */
+  /** Wide, thin layer the camera breaks out of. */
   sea: {
     count: 30,
     spread: [900, 640] as [number, number],
@@ -251,7 +260,7 @@ export const islandsStyle = {
   rockProp: '#9a9a8a',
 };
 
-/** Liquid cursor trail reveal (act 3). */
+/** Liquid cursor trail reveal over the portrait. */
 export const trail = {
   /** Resolution of the trail buffer relative to the viewport. */
   resolutionScale: 0.35,
@@ -276,6 +285,86 @@ export const trail = {
   refraction: 0.0016,
   /** Color of the liquid sheen over the night sky. */
   sheen: '#cfe0ff',
+};
+
+/** The night sky once the camera has left the clouds for the project planets. */
+export const space = {
+  skyTop: '#03060f',
+  /** Same ink as the page below, so the stage runs into it without an edge. */
+  skyHorizon: '#0c1630',
+};
+
+/**
+ * The shooting stars around the portrait. They share one wide orbit time, so they follow each
+ * other at an even distance and never catch up. Sizes are in world units at `distance`, where
+ * the screen is 80 units high.
+ */
+export const shootingStars = {
+  distance: 110,
+  /** Seconds for one turn. */
+  period: 20,
+  /** Where the first star starts, in degrees. With reduced motion they stay there. */
+  start: 178,
+  /** Share of the half screen width an orbit reaches, and how far it leans into the depth. */
+  reach: 0.86,
+  depth: 45,
+  /** Height of the orbits' middle, and their half height. */
+  middle: -0.5,
+  rise: 11,
+  /** One orbit per star: lean to the side in degrees, and the color of its light. */
+  orbits: [
+    { lean: -8, color: '#8fb8ff' },
+    { lean: 1, color: '#ffc56b' },
+    { lean: 9, color: '#7fe0b0' },
+  ],
+  /** Length of the tail as a share of the turn, and its width at the head in px at 900 px. */
+  tail: 0.2,
+  tailWidth: 7,
+  /** Height of the words. */
+  word: 2.7,
+  /** Small stars between here and the planets that stream past on the way up. */
+  passing: 420,
+};
+
+/** The solar system of the project demos: sun, planets and the orbit they share. */
+export const orbit = {
+  /** Depth of the orbit in world units. Its width follows the screen. */
+  depth: 20,
+  /** Size of the windows beside the active one, relative to it. */
+  sideScale: 0.58,
+  /** How quickly the orbit settles on the chosen project (higher is snappier). */
+  settle: 4.6,
+  /** Planet radius as a share of the active window's height, and the sun relative to it. */
+  planetSize: 0.25,
+  sunSize: 0.95,
+  /** How far the sun rises above the active planet, in planet radii. */
+  sunRise: 0.56,
+  sun: ['#ffc56b', '#ffb14e', '#ffd894'],
+  route: '#ffc56b',
+  /** Dots along the orbit. */
+  dots: 130,
+  /** Soft light from the camera's side, and the color of faces no light reaches. */
+  fill: '#dfe6ff',
+  shade: '#2a3560',
+  tomato: {
+    skin: ['#e8493c', '#d93b32', '#f05c47'],
+    leaf: ['#4f9a58', '#6fb35e'],
+    ring: '#ff9a4d',
+    ringOff: '#5b3a4a',
+  },
+  /** The 3D logos: half their height in planet radii. They stand on their window. */
+  logoSize: 0.74,
+  /** Their size beside the front, and how fast they turn (radians per second). */
+  logoAside: 0.62,
+  logoTurn: 0.6,
+  /** TwinKO's face, colors of its logo. */
+  ko: { face: '#f4f1ea', edge: '#1b1b1f', ink: '#161616', cheek: '#edb9ae' },
+  /** GNOME's foot, with the lights of the session tracker around it. */
+  gnome: {
+    foot: '#4a86cf',
+    /** The session lights: working, done, needs you. */
+    lights: ['#ffb02e', '#2ec27e', '#ff4d43'],
+  },
 };
 
 /** UI palette shared with CSS custom properties (see styles/global.css). */

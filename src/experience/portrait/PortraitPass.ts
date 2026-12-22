@@ -18,6 +18,7 @@ import {
 } from 'three';
 import { trail as T, ui } from '../../config/theme';
 import { profile } from '../../content/site';
+import { smoothstep } from '../../lib/random';
 import {
   fullscreenVertex,
   nameFragment,
@@ -245,19 +246,24 @@ export class PortraitPass {
     this.portraitMat.uniforms.uOpacity.value = prev;
   }
 
-  /** Advances the trail simulation and the reveal uniforms. */
+  /**
+   * Advances the trail simulation and the reveal uniforms. The camera is still rising when
+   * the portrait comes in, so everything settles downwards with the sky: the name from above,
+   * the portrait by shrinking a little towards the bottom edge it stands on.
+   */
   update(gl: WebGLRenderer, dt: number, opacity: number, reduced: boolean) {
     this.time += dt;
-    const lift = (1 - opacity) * 0.05;
+    const away = 1 - opacity;
     this.nameMat.uniforms.uOpacity.value = Math.min(1, opacity * 1.15) * 0.94;
-    this.nameMat.uniforms.uLift.value = -lift * 0.6;
-    this.portraitMat.uniforms.uOpacity.value = opacity;
+    this.nameMat.uniforms.uLift.value = away * 0.3;
+    // the planets are still sinking behind it when the name appears, so the portrait waits
+    this.portraitMat.uniforms.uOpacity.value = smoothstep(0.4, 0.8, opacity);
     this.liquid.uTime.value = this.time;
     this.liquid.uEnabled.value = reduced ? 0 : 1;
     const rect = this.portraitMat.uniforms.uRect.value as Vector4;
-    const ph = T.portraitHeight * 2;
-    rect.y = -1 - lift * 2;
-    rect.w = rect.y + ph;
+    const ph = T.portraitHeight * 2 * (1 + away * 0.16);
+    const half = (ph * this.imageAspect * this.height) / this.width / 2;
+    rect.set(-half, -1, half, -1 + ph);
 
     if (reduced) return;
 
@@ -294,6 +300,13 @@ export class PortraitPass {
     gl.setRenderTarget(null);
     this.targets = [write, read];
     this.liquid.uTrail.value = write.texture;
+  }
+
+  /** Draws the portrait and name once behind the loader, so their large textures are ready. */
+  warmUp(gl: WebGLRenderer) {
+    this.update(gl, 0, 1, false);
+    this.render(gl);
+    this.needsClear = true;
   }
 
   /** Called when the portrait is hidden so an old stroke does not flash on return. */

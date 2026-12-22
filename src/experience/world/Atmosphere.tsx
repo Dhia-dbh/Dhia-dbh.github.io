@@ -26,7 +26,7 @@ export function Atmosphere() {
     // Idle animations stop entirely when reduced motion is requested.
     if (!reduced) shared.uTime.value += Math.min(dt, 0.1);
     shared.uTwinkle.value = reduced ? 0 : 1;
-    const a = updateAtmosphere(tl.night);
+    const a = updateAtmosphere(tl.night, tl.orbit, tl.rise);
     const fog = scene.fog as Fog | null;
     if (fog) {
       fog.color.copy(a.fogColor);

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { islands } from '../content/site';
+import { demos, islands } from '../content/site';
 import { useApp } from '../lib/store';
 import { goToIsland } from '../lib/phone';
 
 /**
- * Bottom navbar of the phone map, in thumb reach: Map, one item per island, Contact. It
- * scrolls sideways and keeps the active item in view.
+ * Bottom navbar of the phone map, in thumb reach: Map, one item per island, the project
+ * demos, Contact. It scrolls sideways and keeps the active item in view.
  */
 export function PhoneNav() {
   const contactOpen = useApp((s) => s.contactOpen);
@@ -13,7 +13,13 @@ export function PhoneNav() {
   const focusedId = useApp((s) => s.focusedId);
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: true });
-  const active = contactOpen ? 'contact' : mode === 'focused' ? focusedId : 'map';
+  const active = contactOpen
+    ? 'contact'
+    : mode === 'demos'
+      ? 'demos'
+      : mode === 'focused'
+        ? focusedId
+        : 'map';
 
   useEffect(() => {
     const nav = ref.current;
@@ -65,6 +71,7 @@ export function PhoneNav() {
           useApp.getState().toOverview();
         })}
         {islands.map((i) => item(i.id, i.navLabel, () => goToIsland(i.id)))}
+        {item('demos', demos.navLabel, () => useApp.getState().openDemos())}
         {item('contact', 'Contact', () => {
           useApp.getState().toOverview();
           useApp.getState().setContactOpen(true);

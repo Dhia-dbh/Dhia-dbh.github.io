@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { islands, profile } from '../content/site';
+import { demos, islands, profile } from '../content/site';
 import { ContactForm } from './ContactForm';
+import { DemosList } from './DemosList';
 import { IslandContent } from './IslandContent';
 import {
   ExternalLink,
@@ -12,6 +13,11 @@ import {
 } from './icons';
 
 const stopId = (id: string) => `stop-${id}`;
+/** The stops of the voyage in page order: every island, then the project demos. */
+const stops = [
+  ...islands.map((i) => ({ id: i.id, label: i.navLabel })),
+  { id: 'demos', label: demos.navLabel },
+];
 
 /**
  * Phone page, also used by tablets and browsers without WebGL2: a vertical voyage through the
@@ -29,13 +35,13 @@ export function MobileFallback() {
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) seen.set(e.target.id, e.isIntersecting);
-        const first = islands.find((i) => seen.get(stopId(i.id)));
+        const first = stops.find((s) => seen.get(stopId(s.id)));
         setActive(first ? first.id : null);
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    for (const i of islands) {
-      const el = document.getElementById(stopId(i.id));
+    for (const s of stops) {
+      const el = document.getElementById(stopId(s.id));
       if (el) io.observe(el);
     }
     return () => io.disconnect();
@@ -106,14 +112,14 @@ export function MobileFallback() {
       </header>
 
       <nav ref={navRef} className="voyage__nav" aria-label="Islands">
-        {islands.map((i) => (
+        {stops.map((s) => (
           <a
-            key={i.id}
-            href={`#${stopId(i.id)}`}
-            data-id={i.id}
-            aria-current={active === i.id ? 'true' : undefined}
+            key={s.id}
+            href={`#${stopId(s.id)}`}
+            data-id={s.id}
+            aria-current={active === s.id ? 'true' : undefined}
           >
-            {i.navLabel}
+            {s.label}
           </a>
         ))}
       </nav>
@@ -146,6 +152,8 @@ export function MobileFallback() {
           </li>
         ))}
       </ol>
+
+      <DemosList id={stopId('demos')} />
 
       <section className="lite__contact" aria-labelledby="lite-contact-title">
         <p className="lite__statement">{profile.summary}</p>

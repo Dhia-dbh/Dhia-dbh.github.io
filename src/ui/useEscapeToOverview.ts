@@ -1,13 +1,16 @@
 import { useEffect } from 'react';
 import { useApp } from '../lib/store';
 
-/** Esc returns to the map overview. Focus moves to the navbar if it was inside the card. */
+/**
+ * Esc returns to the map overview, from an island or from the phone's project demos. Focus
+ * moves to the navbar if it was inside the card.
+ */
 export function useEscapeToOverview() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       const s = useApp.getState();
-      if (s.mode !== 'focused') return;
+      if (s.mode !== 'focused' && s.mode !== 'demos') return;
       returnFocusFromCard();
       s.toOverview();
     };

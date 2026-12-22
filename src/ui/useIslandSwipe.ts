@@ -10,7 +10,7 @@ const MAX_MS = 700;
 
 /**
  * Phone map: while an island is open, a horizontal swipe on the map moves to the previous
- * or next item of the navbar (Map, the islands, Contact), in the navbar's order.
+ * or next item of the navbar (Map, the islands, the demos), in the navbar's order.
  */
 export function useIslandSwipe(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -31,14 +31,12 @@ export function useIslandSwipe(ref: RefObject<HTMLElement | null>) {
       if (Math.abs(dx) < MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       if (e.timeStamp - s.t > MAX_MS) return;
 
-      const { focusedId, toOverview, setContactOpen } = useApp.getState();
-      const order = ['map', ...islands.map((i) => i.id), 'contact'];
+      const { focusedId, toOverview, openDemos } = useApp.getState();
+      const order = ['map', ...islands.map((i) => i.id), 'demos'];
       const target = order[order.indexOf(focusedId ?? '') + (dx < 0 ? 1 : -1)];
       if (target === 'map') toOverview();
-      else if (target === 'contact') {
-        toOverview();
-        setContactOpen(true);
-      } else if (target) goToIsland(target);
+      else if (target === 'demos') openDemos();
+      else if (target) goToIsland(target);
     };
     const cancel = () => (start = null);
 
