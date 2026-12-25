@@ -25,6 +25,7 @@ const a = new Vector3();
 const b = new Vector3();
 const c = new Vector3();
 const mid = new Vector3();
+const TURN = Math.PI * 2;
 
 /** Smooth noise on the unit sphere, roughly -1 to 1. */
 const noise3 = (rng: Rng, v: Vector3, f: number) =>
@@ -247,6 +248,166 @@ export function gnomeGeometry(): BufferGeometry {
   return mergeGeometries(
     FOOT.map((d) => paint(solid(outline(d), 0.5, 0.09), plain(O.gnome.foot), 0.3)),
   )!;
+}
+
+/** One ring of a limb: its centre and its radius, `flat` narrows it from side to side. */
+type Ring = [x: number, y: number, z: number, radius: number, flat?: number];
+
+/** A rounded limb through the rings, bent only up, down, forwards and backwards. */
+function limb(rings: Ring[], sides = 8): BufferGeometry {
+  const points: number[] = [];
+  const index: number[] = [];
+  rings.forEach(([x, y, z, radius, flat = 1], i) => {
+    const [x0, y0] = rings[Math.max(0, i - 1)];
+    const [x1, y1] = rings[Math.min(rings.length - 1, i + 1)];
+    const length = Math.hypot(x1 - x0, y1 - y0) || 1;
+    for (let k = 0; k < sides; k++) {
+      const at = ((k + 0.5) / sides) * TURN;
+      const up = Math.cos(at) * radius;
+      points.push(x - ((y1 - y0) / length) * up, y + ((x1 - x0) / length) * up);
+      points.push(z + Math.sin(at) * radius * flat);
+      if (i === 0) continue;
+      const [p, q] = [(i - 1) * sides + k, (i - 1) * sides + ((k + 1) % sides)];
+      index.push(p, q, p + sides, q, q + sides, p + sides);
+    }
+  });
+  // both ends are closed with a fan around their centre
+  for (const end of [0, rings.length - 1]) {
+    const centre = points.length / 3;
+    points.push(...(rings[end].slice(0, 3) as number[]));
+    for (let k = 0; k < sides; k++) {
+      const [p, q] = [end * sides + k, end * sides + ((k + 1) % sides)];
+      index.push(centre, ...(end ? [p, q] : [q, p]));
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
+  g.setIndex(index);
+  return g;
+}
+
+/**
+ * Casement's sausage dog, from the game on its website: long back, short legs, big ears and
+ * the lime collar. He looks along +x and stands on y = -1. His tail is separate, so it can wag.
+ */
+export function dachshundGeometry(): BufferGeometry {
+  const D = O.dachshund;
+  const rng = createRng(12);
+  const coat = facets(rng, D.coat, 0.07);
+  const tan = facets(rng, D.tan, 0.06);
+  const dark = facets(rng, D.ear, 0.08);
+  const ink = plain(D.ink);
+  const blob = (r: number, x: number, y: number, z: number, detail = 1) =>
+    new IcosahedronGeometry(r, detail).translate(x, y, z);
+
+  const body = limb(
+    [
+      [-1.5, -0.3, 0, 0.14],
+      [-1.4, -0.31, 0, 0.29],
+      [-1.12, -0.32, 0, 0.38],
+      [-0.6, -0.32, 0, 0.36],
+      [-0.05, -0.33, 0, 0.35],
+      [0.45, -0.33, 0, 0.39],
+      [0.85, -0.3, 0, 0.42],
+      [1.1, -0.22, 0, 0.33],
+      [1.22, -0.16, 0, 0.16],
+    ],
+    10,
+  );
+  const parts = [
+    // a tan bib under the neck
+    paint(body, (m) => (m.x > 0.98 && m.y < -0.2 ? tan() : coat())),
+    paint(
+      limb([
+        [0.78, -0.2, 0, 0.34],
+        [0.98, 0.08, 0, 0.28],
+        [1.13, 0.34, 0, 0.24],
+        [1.22, 0.52, 0, 0.22],
+      ]),
+      coat,
+    ),
+    paint(
+      limb([
+        [0.945, 0.115, 0, 0.32],
+        [1.005, 0.215, 0, 0.305],
+      ]),
+      plain(D.collar),
+      0.55,
+    ),
+    // skull, brow and the long nose, tan underneath
+    paint(
+      limb(
+        [
+          [0.96, 0.6, 0, 0.12],
+          [1.04, 0.62, 0, 0.25],
+          [1.24, 0.63, 0, 0.31],
+          [1.46, 0.58, 0, 0.27],
+          [1.66, 0.51, 0, 0.18],
+          [1.95, 0.45, 0, 0.145],
+          [2.12, 0.43, 0, 0.1],
+        ],
+        10,
+      ),
+      (m) => (m.x > 1.36 && m.y < 0.5 ? tan() : coat()),
+    ),
+    paint(blob(0.095, 2.15, 0.5, 0), ink),
+  ];
+  for (const side of [-1, 1]) {
+    parts.push(
+      paint(blob(0.062, 1.5, 0.7, side * 0.205), ink),
+      paint(blob(0.02, 1.535, 0.735, side * 0.255, 0), plain('#ffffff'), 1),
+      // the ear hangs from the top of the head
+      paint(
+        limb([
+          [1.16, 0.83, side * 0.2, 0.06, 0.9],
+          [1.12, 0.7, side * 0.31, 0.16, 0.4],
+          [1.08, 0.42, side * 0.355, 0.2, 0.26],
+          [1.07, 0.16, side * 0.35, 0.17, 0.26],
+          [1.08, 0.05, side * 0.34, 0.08, 0.4],
+        ]),
+        dark,
+      ),
+    );
+    for (const x of [-1.12, 0.8]) {
+      const z = side * 0.23;
+      const hind = x < 0;
+      parts.push(
+        paint(
+          limb([
+            [x, -0.32, z, hind ? 0.27 : 0.22, 0.6],
+            [x + (hind ? -0.03 : 0.02), -0.62, z, hind ? 0.19 : 0.16, 0.8],
+            [x, -0.84, z, 0.115],
+            [x + 0.01, -0.93, z, 0.11],
+          ]),
+          coat,
+        ),
+        paint(
+          blob(1, 0, 0, 0)
+            .scale(0.18, 0.085, 0.125)
+            .translate(x + 0.07, -0.915, z),
+          tan,
+        ),
+      );
+    }
+  }
+  return mergeGeometries(parts)!;
+}
+
+/** The dachshund's tail, starting at the origin. */
+export function tailGeometry(): BufferGeometry {
+  return paint(
+    limb(
+      [
+        [0.1, -0.04, 0, 0.12],
+        [-0.12, 0.05, 0, 0.1],
+        [-0.34, 0.22, 0, 0.075],
+        [-0.5, 0.46, 0, 0.05],
+        [-0.57, 0.68, 0, 0.022],
+      ],
+      6,
+    ),
+    facets(createRng(4), O.dachshund.coat, 0.07),
+  );
 }
 
 /** A small light on its way around the planet. */

@@ -400,7 +400,7 @@ if (wants('story')) {
 if (wants('demos')) {
   const { ctx, page, requests, state, tl, scrollToStory, load, noErrors } = await desktop();
   await load();
-  const PROJECTS = 3;
+  const PROJECTS = 4;
   const front = () => page.locator('.orbit__info h3').textContent();
   const media = (r) => /\/projects\/.+\.(mp4|jpg)/.test(r);
   const videos = () =>
@@ -703,7 +703,7 @@ if (wants('lite')) {
   const p1 = await playing();
   check(
     'the demos row plays the card in view, one at a time',
-    p0.join() === 'true,false,false' && p1.join() === 'false,true,false',
+    p0.join() === 'true,false,false,false' && p1.join() === 'false,true,false,false',
     `${p0.join()} then ${p1.join()}`,
   );
   await ctx.close();
@@ -728,7 +728,7 @@ if (wants('seo')) {
   const llms = await (await page.request.get(`${base}/llms.txt`)).text();
   check(
     'the project demos are in the static text and in llms.txt',
-    ['Pomdora', 'TwinKO', 'AI Session Tracking System'].every(
+    ['Pomdora', 'TwinKO', 'AI Session Tracking System', 'Casement'].every(
       (n) =>
         text.split('Project demos')[1]?.includes(n) &&
         llms.split('## Project demos')[1]?.includes(n),

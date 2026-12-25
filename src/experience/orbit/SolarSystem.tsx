@@ -24,11 +24,13 @@ import { demosPosition, demosTarget } from '../camera/path';
 import { glowMaterial, glowTexture } from '../glow';
 import { shared } from '../world/atmosphere';
 import {
+  dachshundGeometry,
   gnomeGeometry,
   koGeometry,
   lightGeometry,
   rockyGeometry,
   sunGeometry,
+  tailGeometry,
   timerRingGeometry,
   tomatoGeometry,
 } from './planets';
@@ -124,7 +126,7 @@ function buildPlanet(planet: Planet, index: number, mesh: MeshFactory, glow: Can
     };
   }
 
-  if (planet.kind === 'ko' || planet.kind === 'gnome') {
+  if (planet.kind !== 'rocky') {
     // stands on the window, which would cover the lower half of anything centred here
     const stand = new Group();
     root.add(stand);
@@ -148,6 +150,27 @@ function buildPlanet(planet: Planet, index: number, mesh: MeshFactory, glow: Can
     if (planet.kind === 'ko') {
       spin.add(mesh(koGeometry()));
       return { root, tick: turn };
+    }
+
+    if (planet.kind === 'dachshund') {
+      // he faces sideways, his nose a little towards the visitor
+      const dog = new Group();
+      dog.scale.setScalar(O.dachshund.size);
+      dog.position.y = O.dachshund.size - 1; // paws on the window
+      dog.rotation.y = -0.42;
+      const tail = mesh(tailGeometry());
+      tail.position.set(-1.4, -0.2, 0);
+      dog.add(mesh(dachshundGeometry()), tail);
+      spin.add(dog);
+      return {
+        root,
+        tick: (t, near) => {
+          turn(t, near);
+          // happier in front
+          const joy = smoothstep(-0.2, 0.9, near);
+          tail.rotation.y = Math.sin(t * 9) * (0.12 + 0.38 * joy);
+        },
+      };
     }
 
     spin.add(mesh(gnomeGeometry()));

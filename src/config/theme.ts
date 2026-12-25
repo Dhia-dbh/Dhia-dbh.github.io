@@ -365,6 +365,15 @@ export const orbit = {
     /** The session lights: working, done, needs you. */
     lights: ['#ffb02e', '#2ec27e', '#ff4d43'],
   },
+  /** Casement's dachshund, colors of the dog on its website. `size` is relative to the logos. */
+  dachshund: {
+    size: 0.86,
+    coat: ['#b95a28', '#ab5021', '#c4642f'],
+    tan: ['#f0a75a', '#e89b4c'],
+    ear: ['#7a3515', '#6e2e11'],
+    ink: '#1d0d05',
+    collar: '#c9f04b',
+  },
 };
 
 /** UI palette shared with CSS custom properties (see styles/global.css). */

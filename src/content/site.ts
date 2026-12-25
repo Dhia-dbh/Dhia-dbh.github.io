@@ -109,7 +109,11 @@ export interface Project {
 
 /** The project's planet or 3D logo. 'rocky' is a plain planet that takes any color. */
 export type Planet =
-  { kind: 'tomato' } | { kind: 'ko' } | { kind: 'gnome' } | { kind: 'rocky'; color: string };
+  | { kind: 'tomato' }
+  | { kind: 'ko' }
+  | { kind: 'gnome' }
+  | { kind: 'dachshund' }
+  | { kind: 'rocky'; color: string };
 
 export const profile = {
   name: 'Dhia Ben Hamouda',
@@ -221,8 +225,8 @@ export const islands: Island[] = [
     navLabel: 'Products',
     mapLabel: 'Products',
     title: 'Products I built',
-    hook: '3 apps designed, built and released on my own, all open source',
-    org: 'AI Session Tracking System, TwinKO and Pomdora',
+    hook: '4 apps designed, built and released on my own, all open source',
+    org: 'AI Session Tracking System, TwinKO, Pomdora and Casement',
     period: '2026',
     summary: 'Apps I took from the idea and the architecture to people using them.',
     blocks: [
@@ -250,6 +254,14 @@ export const islands: Island[] = [
           "Adaptive breaks that follow the user's concentration as motivation and energy change",
         ],
       },
+      {
+        heading: 'Casement',
+        meta: 'Desktop app for Windows, macOS and Linux, Electron',
+        items: [
+          'Turns any website into its own desktop app, all on one shared browser engine that updates itself',
+          'About half the engine memory of nativefier with three apps open, 175 MB instead of 340 MB on Linux',
+        ],
+      },
     ],
     links: [
       {
@@ -259,6 +271,7 @@ export const islands: Island[] = [
       },
       { label: 'TwinKO', href: 'https://github.com/Dhia-dbh/twinko' },
       { label: 'Try Pomdora', href: 'https://pomdora.vercel.app' },
+      { label: 'Casement', href: 'https://casement-app.vercel.app' },
     ],
     gallery: [
       {
@@ -280,6 +293,11 @@ export const islands: Island[] = [
         src: 'islands/products/pomdora.jpg',
         alt: 'Pomdora focus timer with a pixel-art companion, an adaptive focus plan and daily stats',
         caption: 'Pomdora, live on Vercel',
+      },
+      {
+        src: 'islands/products/casement.jpg',
+        alt: 'Casement listing five websites as apps, with the status, memory and storage of each and an always-on switch',
+        caption: 'Casement, every website app in one console',
       },
     ],
     demosLink: 'Watch the demos',
@@ -592,6 +610,22 @@ export const projects: Project[] = [
     repo: 'https://github.com/Dhia-dbh/gnome-claude-codex-sessions',
     planet: { kind: 'gnome' },
   },
+  {
+    id: 'casement',
+    navLabel: 'Casement',
+    title: 'Casement',
+    meta: 'Desktop app for Windows, macOS and Linux, Electron',
+    description:
+      'Turn any website into its own app\nStop digging for WhatsApp among your browser tabs.',
+    preview: 'video',
+    video: 'projects/casement.mp4',
+    image: 'projects/casement.jpg',
+    alt: "Casement's website is a game: the dog's neck stretches past 40 browser tabs to sniff out WhatsApp, then WhatsApp leaves the browser, becomes its own app and is found again 64% faster",
+    // the page is a game: the dog on it sniffs out WhatsApp among the tabs
+    live: { label: 'Visit live site', href: 'https://casement-app.vercel.app' },
+    repo: 'https://github.com/Dhia-dbh/casement',
+    planet: { kind: 'dachshund' },
+  },
 ];
 
 export const loaderPhrases = [
@@ -605,7 +639,7 @@ export const loaderPhrases = [
 export const seo = {
   title: 'Dhia Ben Hamouda, software engineer for full-stack products and applied AI',
   description:
-    'Dhia Ben Hamouda, full-stack and AI product engineer. Built a call center platform in daily use for 1.5 years, released three open-source apps and finished top 3% in the NeurIPS EEG Foundation Challenge.',
+    'Dhia Ben Hamouda, full-stack and AI product engineer. Built a call center platform in daily use for 1.5 years, released four open-source apps and finished top 3% in the NeurIPS EEG Foundation Challenge.',
   ogImage: 'og-image.jpg',
   ogImageAlt:
     'Dhia Ben Hamouda, software engineer, with three key results beside a map of seven low-poly islands',

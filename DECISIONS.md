@@ -60,7 +60,7 @@ Choices made while building the prototype, with the reason for each. Anything ma
 - **Work** leads with RGR Call Center (the client approved being named publicly). Its
   screenshots come from the v2 rebuild, which uses demo data only (the page itself says the
   companies, people and numbers are fictional), so no real client data is published.
-- **Products:** AI Session Tracking System, TwinKO and Pomdora, with screenshots from their
+- **Products:** AI Session Tracking System, TwinKO, Pomdora and Casement, with screenshots from their
   repos (TwinKO's home screen shows a local folder path, so its review screens are used)
   and a fresh capture of pomdora.vercel.app.
 - **BtalaLos is no longer on the site.**
@@ -159,7 +159,9 @@ Choices made while building the prototype, with the reason for each. Anything ma
   stutter in the middle of the climb.
 - **Every planet says something about its project.** Pomdora is a tomato with a focus timer
   as its ring (8 of 12 blocks done). TwinKO is its own logo. The session tracker is GNOME's
-  foot with three lights around it, one blinks because a session needs you.
+  foot with three lights around it, one blinks because a session needs you. Casement is the
+  dachshund from the game on its website, in the same coat and lime collar. He turns like the
+  logos, starts side-on because his length is the joke, and wags harder in front.
 - **The previews are HTML windows, not textures.** They hang under their planets, moved every
   frame from the planets' screen position. Text stays sharp, links and the video are real
   elements, and the browser decodes the video. The planet in front covers the sun, so the
@@ -185,7 +187,10 @@ Choices made while building the prototype, with the reason for each. Anything ma
   companion eats the cursor, gets thrown, comes down on its parachute, and the timer counts
   up. TwinKO is recorded from the demo on its live site, with that site's sample photos, in a
   window tall enough for the whole panel and its buttons. Still moments are cut out of both. The session tracker clip is a part of its existing demo video, with
-  made-up accounts.
+  made-up accounts. Casement is recorded from the game on its live site, 8% faster to stay
+  under 10 seconds.
+- **Casement's numbers** (175 MB of engine memory against 340 MB) are the measurements on its
+  website: Linux, December 2026, three apps open and signed out.
 
 ## Message form
 
